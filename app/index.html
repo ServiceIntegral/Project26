@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>Precision Workshop - Sistema Integral de Taller Automotriz</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#0a1422",
+            "primary-container": "#1f2937",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#8690a1",
+            secondary: "#bb0112",
+            "secondary-container": "#e02928",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#fffbff",
+            background: "#f8f9fa",
+            "on-background": "#191c1d",
+            surface: "#ffffff",
+            "surface-dim": "#d9dadb",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f3f4f5",
+            "surface-container": "#edeeef",
+            "surface-container-high": "#e7e8e9",
+            "surface-container-highest": "#e1e3e4",
+            "on-surface": "#191c1d",
+            "on-surface-variant": "#44474c",
+            outline: "#75777c",
+            "outline-variant": "#c5c6cc",
+            error: "#ba1a1a",
+            "error-container": "#ffdad6"
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"]
+          },
+          borderRadius: {
+            sm: "0.125rem",
+            DEFAULT: "0.25rem",
+            md: "0.375rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
+            full: "9999px"
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .phone-mockup {
+      width: 100%;
+      max-width: 416px;
+      height: 870px;
+      border-radius: 46px;
+      border: 10px solid #1f2937;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      background: #f8f9fa;
+    }
+    .phone-notch {
+      width: 130px;
+      height: 22px;
+      background: #1f2937;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      z-index: 60;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.9; }
+    }
+    .pulse-soft {
+      animation: pulseSoft 2s ease-in-out infinite;
+    }
+    /* Estilos de Impresión para Factura */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-invoice-modal, #printable-invoice-modal * {
+        visibility: visible;
+      }
+      #printable-invoice-modal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-hidden select-none">
+
+  <!-- ======================================================== -->
+  <!-- BARRA DE HERRAMIENTAS Y SIMULACIÓN SUPERIOR              -->
+  <!-- ======================================================== -->
+  <header class="bg-[#0a1422] border-b border-slate-800 text-white px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded bg-red-600 flex items-center justify-center font-black text-xs text-white tracking-tighter">PW</span>
+        <div>
+          <span class="font-bold tracking-tight text-xs sm:text-sm text-slate-100">PRECISION WORKSHOP</span>
+          <span class="text-[9px] text-red-400 block -mt-0.5 font-mono-tech tracking-wider">ENTERPRISE EDITION v2.0</span>
+        </div>
+      </div>
+      
+      <!-- Navegación directa entre pantallas -->
+      <nav class="hidden lg:flex items-center gap-1 text-xs">
+        <button onclick="switchScreen('login')" id="nav-btn-login" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-300 transition-colors">1. Acceso</button>
+        <button onclick="switchScreen('status')" id="nav-btn-status" class="px-2 py-1 rounded bg-slate-800 text-white font-medium transition-colors">2. Vehículo (Live)</button>
+        <button onclick="switchScreen('checklist')" id="nav-btn-checklist" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-300 transition-colors">3. Inspección 25pts</button>
+        <button onclick="switchScreen('messages')" id="nav-btn-messages" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-300 transition-colors">4. Mensajes & Audio</button>
+        <button onclick="switchScreen('invoices')" id="nav-btn-invoices" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-300 transition-colors">5. Facturación</button>
+        <button onclick="switchScreen('bays')" id="nav-btn-bays" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-300 transition-colors">6. Bahías Taller</button>
+        <button onclick="switchScreen('profile')" id="nav-btn-profile" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-300 transition-colors">7. Ficha Técnica</button>
+      </nav>
+    </div>
+
+    <!-- Controles de Modo: Rol, Vista, y Reset -->
+    <div class="flex items-center gap-1.5 sm:gap-2 text-xs">
+      
+      <!-- Selector de Rol Activo -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+        <button onclick="setRole('client')" id="role-client-btn" class="px-2 py-1 rounded bg-slate-700 text-white font-medium flex items-center gap-1 transition-all">
+          <span class="material-symbols-outlined text-[13px]">person</span>
+          <span class="hidden sm:inline">Cliente</span>
+        </button>
+        <button onclick="setRole('tech')" id="role-tech-btn" class="px-2 py-1 rounded text-slate-400 hover:text-white flex items-center gap-1 transition-all">
+          <span class="material-symbols-outlined text-[13px]">build</span>
+          <span class="hidden sm:inline">Taller Pro</span>
+        </button>
+      </div>
+
+      <!-- Selector Móvil / Pantalla Completa -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+        <button onclick="setViewMode('mobile')" id="view-mobile-btn" class="px-2 py-1 rounded bg-red-600 text-white flex items-center gap-1 transition-all">
+          <span class="material-symbols-outlined text-[13px]">smartphone</span>
+          <span class="hidden md:inline">Móvil</span>
+        </button>
+        <button onclick="setViewMode('desktop')" id="view-desktop-btn" class="px-2 py-1 rounded text-slate-400 hover:text-white flex items-center gap-1 transition-all">
+          <span class="material-symbols-outlined text-[13px]">desktop_windows</span>
+          <span class="hidden md:inline">Desktop</span>
+        </button>
+      </div>
+
+      <!-- Botón de Acceso al Back Office Administrativo -->
+      <a href="/admin.html" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg font-mono-tech font-bold flex items-center gap-1.5 shadow transition-all active:scale-95" title="Ir al Panel de Administración Back Office">
+        <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
+        <span class="font-bold">Back Office</span>
+        <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+      </a>
+
+      <!-- Botón de Análisis & Mejoras -->
+      <button onclick="toggleAnalysisModal()" class="px-2.5 py-1 bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 rounded-lg font-medium flex items-center gap-1 transition-colors">
+        <span class="material-symbols-outlined text-[15px]">insights</span>
+        <span class="hidden sm:inline font-semibold">Análisis</span>
+      </button>
+
+      <!-- Botón Reset Demo -->
+      <button onclick="resetDemoData()" title="Restablecer datos demo" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+        <span class="material-symbols-outlined text-[15px]">restart_alt</span>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ======================================================== -->
+  <!-- CONTENEDOR PRINCIPAL: VISTA DE APLICACIÓN                -->
+  <!-- ======================================================== -->
+  <main class="flex-1 overflow-auto flex items-center justify-center p-1 sm:p-4 bg-slate-900/70 relative">
+    
+    <!-- TOAST DE NOTIFICACIÓN FLOTANTE -->
+    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 z-[999] opacity-0 pointer-events-none transition-all duration-300 backdrop-blur-md">
+      <span class="material-symbols-outlined text-green-400 text-base" id="toast-icon">check_circle</span>
+      <span class="text-xs font-medium" id="toast-msg">Notificación del sistema</span>
+    </div>
+
+    <!-- CONTENEDOR DEL TELÉFONO O EXPANDIDO -->
+    <div id="app-viewport-container" class="phone-mockup flex flex-col transition-all duration-300">
+      
+      <!-- NOTCH DEL TELÉFONO -->
+      <div id="phone-notch" class="phone-notch flex items-center justify-center">
+        <div class="w-3 h-3 rounded-full bg-slate-900"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-slate-800 ml-2"></div>
+      </div>
+
+      <!-- HEADER COMÚN DE LA APP MÓVIL (Con Dynamic Island de Estado) -->
+      <header id="mobile-app-header" class="w-full bg-[#f8f9fa]/95 backdrop-blur-md border-b border-gray-200 px-4 pt-6 pb-2.5 flex items-center justify-between shrink-0 z-40">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-[#0a1422] flex items-center justify-center shadow-sm text-white">
+            <span class="material-symbols-outlined text-[18px] text-red-500">precision_manufacturing</span>
+          </div>
+          <div>
+            <h1 id="screen-title" class="font-bold text-gray-900 text-sm sm:text-base leading-tight">Estado del Vehículo</h1>
+            <p id="screen-subtitle" class="text-[10px] text-gray-500 font-mono-tech uppercase">AUDI A4 • ABC-1234 • ORDEN #8492</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Alerta de Trabajo Adicional Pendiente (Badge pulsante) -->
+          <button id="header-addon-alert" onclick="openAddonModal()" class="hidden px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 rounded-full text-[10px] font-mono-tech font-bold flex items-center gap-1 animate-pulse" title="Nuevo trabajo detectado">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+            <span>+1 Autorización</span>
+          </button>
+
+          <!-- Campana de Notificaciones -->
+          <button onclick="showToast('Notificación: El mecánico comenzó la calibración de mordazas.', 'notifications_active')" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-200 text-gray-700 relative transition-colors">
+            <span class="material-symbols-outlined text-[19px]">notifications</span>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-red-600 rounded-full animate-ping"></span>
+          </button>
+          
+          <!-- Avatar de Perfil con Rol -->
+          <button onclick="switchScreen('profile')" class="w-8 h-8 rounded-full bg-[#0a1422] text-white flex items-center justify-center text-xs font-semibold hover:opacity-90 transition-opacity">
+            <span id="user-avatar-initials">CM</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- WRAPPER SCROLLABLE DE TODAS LAS PANTALLAS -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar bg-[#f8f9fa] relative flex flex-col" id="screens-wrapper">
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 1: REGISTRO, ACCESO & CONSULTA RÁPIDA (LOGIN)  -->
+        <!-- ======================================================== -->
+        <section id="screen-login" class="flex-1 flex flex-col justify-center items-center p-5 bg-gradient-to-b from-[#f8f9fa] to-[#e7e8e9] min-h-full">
+          <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl p-5 border border-gray-100 flex flex-col gap-4">
+            
+            <!-- Logo & Marca -->
+            <div class="flex flex-col items-center text-center">
+              <div class="w-16 h-16 rounded-2xl bg-[#0a1422] p-2.5 shadow-md flex items-center justify-center mb-2 text-white">
+                <span class="material-symbols-outlined text-3xl text-red-600">precision_manufacturing</span>
+              </div>
+              <h2 class="text-lg font-extrabold text-gray-900 tracking-tight">Precision Workshop</h2>
+              <p class="text-xs text-gray-500">Centro de Servicio y Reparación Automotriz</p>
+            </div>
+
+            <!-- Selector de Método de Acceso (Mejora Implementada) -->
+            <div class="flex p-0.5 bg-gray-100 rounded-xl text-xs font-mono-tech">
+              <button onclick="switchAuthTab('plate')" id="auth-tab-plate" class="flex-1 py-1.5 rounded-lg bg-white text-gray-900 font-bold shadow-sm transition-all text-center">
+                🚗 Placa / Ticket
+              </button>
+              <button onclick="switchAuthTab('otp')" id="auth-tab-otp" class="flex-1 py-1.5 rounded-lg text-gray-500 hover:text-gray-900 transition-all text-center">
+                📲 WhatsApp OTP
+              </button>
+              <button onclick="switchAuthTab('portal')" id="auth-tab-portal" class="flex-1 py-1.5 rounded-lg text-gray-500 hover:text-gray-900 transition-all text-center">
+                🔐 Taller Pro
+              </button>
+            </div>
+
+            <!-- FORMULARIO 1: CONSULTA EXPRÉS POR PLACA (Sin Contraseña) -->
+            <form id="auth-form-plate" onsubmit="handlePlateLogin(event)" class="flex flex-col gap-3">
+              <div class="bg-red-50 border border-red-200 rounded-xl p-2.5 text-xs text-red-900">
+                <strong class="block font-bold">Consulta Rápida para Clientes</strong>
+                <span class="text-[11px] text-red-700">Revisa el estado de tu vehículo en tiempo real sin necesidad de crear cuenta o contraseña.</span>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-mono-tech text-[10px] uppercase font-bold text-gray-600" for="login-plate">PLACA DEL VEHÍCULO</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-gray-400 text-lg">pin</span>
+                  <input id="login-plate" type="text" uppercase required value="ABC-1234" placeholder="Ej. ABC-1234" class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2.5 pl-10 pr-3 text-xs font-mono-tech font-bold text-gray-900 uppercase focus:outline-none focus:ring-2 focus:ring-[#0a1422] focus:bg-white transition-all"/>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-mono-tech text-[10px] uppercase font-bold text-gray-600" for="login-ticket">N° DE ORDEN DE REPARACIÓN (RO)</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-gray-400 text-lg">confirmation_number</span>
+                  <input id="login-ticket" type="text" required value="RO-8492" placeholder="Ej. RO-8492" class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2.5 pl-10 pr-3 text-xs font-mono-tech font-bold text-gray-900 uppercase focus:outline-none focus:ring-2 focus:ring-[#0a1422] focus:bg-white transition-all"/>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full mt-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95">
+                <span>LOCALIZAR Y VER ESTADO</span>
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </button>
+            </form>
+
+            <!-- FORMULARIO 2: ACCESO POR CÓDIGO OTP WHATSAPP -->
+            <form id="auth-form-otp" onsubmit="handleOtpLogin(event)" class="hidden flex flex-col gap-3">
+              <div class="bg-green-50 border border-green-200 rounded-xl p-2.5 text-xs text-green-900">
+                <strong class="block font-bold">Acceso por WhatsApp / SMS</strong>
+                <span class="text-[11px] text-green-700">Te enviaremos un código de seguridad de 4 dígitos a tu número registrado.</span>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-mono-tech text-[10px] uppercase font-bold text-gray-600" for="login-phone">NÚMERO DE TELÉFONO</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-gray-400 text-lg">phone_iphone</span>
+                  <input id="login-phone" type="tel" required value="+52 55 1234 5678" class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2.5 pl-10 pr-3 text-xs font-mono-tech text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0a1422]"/>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between items-center">
+                  <label class="font-mono-tech text-[10px] uppercase font-bold text-gray-600" for="login-otp-code">CÓDIGO DE 4 DÍGITOS</label>
+                  <button type="button" onclick="showToast('Código enviado a WhatsApp: 4829', 'sms')" class="text-[10px] font-mono-tech text-red-600 font-bold hover:underline">Reenviar Código</button>
+                </div>
+                <input id="login-otp-code" type="text" maxlength="4" required value="4829" placeholder="• • • •" class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2.5 text-center text-base font-mono-tech font-extrabold tracking-widest text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0a1422]"/>
+              </div>
+
+              <button type="submit" class="w-full mt-1 bg-[#0a1422] hover:bg-[#1f2937] text-white py-2.5 rounded-xl text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95">
+                <span>INGRESAR CON OTP</span>
+                <span class="material-symbols-outlined text-sm">verified_user</span>
+              </button>
+            </form>
+
+            <!-- FORMULARIO 3: ACCESO TALLER / MECÁNICOS (PORTAL CORPORATIVO) -->
+            <form id="auth-form-portal" onsubmit="handlePortalLogin(event)" class="hidden flex flex-col gap-3">
+              <div class="bg-gray-100 border border-gray-200 rounded-xl p-2.5 text-xs text-gray-800">
+                <strong class="block font-bold">Portal del Personal de Taller</strong>
+                <span class="text-[11px] text-gray-600">Acceso a Bahías, Bitácoras de Mecánicos y Control de Repuestos.</span>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-mono-tech text-[10px] uppercase font-bold text-gray-600" for="portal-email">CORREO INSTITUCIONAL</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-gray-400 text-lg">mail</span>
+                  <input id="portal-email" type="email" required value="tech@workshop.com" class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2 pl-10 pr-3 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0a1422]"/>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between items-center">
+                  <label class="font-mono-tech text-[10px] uppercase font-bold text-gray-600" for="portal-password">CLAVE TÉCNICA</label>
+                  <a href="javascript:void(0)" onclick="showToast('Se envió solicitud al Administrador del Taller.', 'info')" class="text-[10px] font-mono-tech text-red-600 hover:underline">¿Olvidaste clave?</a>
+                </div>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-gray-400 text-lg">lock</span>
+                  <input id="portal-password" type="password" required value="mastertech84" class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2 pl-10 pr-10 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0a1422]"/>
+                  <button type="button" onclick="togglePasswordVisibility('portal-password', 'portal-pwd-icon')" class="absolute right-3 text-gray-400 hover:text-gray-700">
+                    <span class="material-symbols-outlined text-lg" id="portal-pwd-icon">visibility_off</span>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full mt-1 bg-[#0a1422] hover:bg-[#1f2937] text-white py-2.5 rounded-xl text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95">
+                <span>AUTORIZAR ACCESO TALLER</span>
+                <span class="material-symbols-outlined text-sm">login</span>
+              </button>
+            </form>
+
+            <!-- Acceso Rápido Demo 1-Clic -->
+            <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] font-mono-tech">
+              <span class="text-gray-400">⚡ Demo Rápido:</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="quickFillDemo('client')" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded font-bold">Cliente</button>
+                <button type="button" onclick="quickFillDemo('tech')" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-red-700 rounded font-bold">Mecánico</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 2: ESTADO DEL VEHÍCULO & TRACKER LIVE (DASHBOARD) -->
+        <!-- ======================================================== -->
+        <section id="screen-status" class="p-4 flex flex-col gap-3.5">
+          
+          <!-- BANNER FLOTANTE DE TRABAJO ADICIONAL PENDIENTE DE APROBACIÓN (Mejora Crítica) -->
+          <div id="addon-alert-card" class="bg-gradient-to-r from-red-600 to-red-700 text-white rounded-2xl p-3.5 shadow-lg border border-red-500 flex items-center justify-between gap-3 animate-bounce">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-white text-red-600 flex items-center justify-center shrink-0 font-bold">
+                <span class="material-symbols-outlined text-lg">warning</span>
+              </div>
+              <div>
+                <span class="font-extrabold text-xs block leading-tight">¡Autorización Urgente de Taller!</span>
+                <span class="text-[11px] text-red-100">Fuga en retén de mordaza derecha (+ $65 USD)</span>
+              </div>
+            </div>
+            <button onclick="openAddonModal()" class="px-3 py-1.5 bg-white text-red-700 hover:bg-red-50 font-mono-tech text-xs font-bold rounded-xl shadow shrink-0 transition-transform active:scale-95">
+              Revisar & Firmar
+            </button>
+          </div>
+
+          <!-- RELOJ REGRESIVO DE ESTIMACIÓN DE ENTREGA -->
+          <div class="bg-slate-900 text-white rounded-2xl p-3 px-4 flex items-center justify-between shadow-sm border border-slate-800 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-red-500 text-lg">timer</span>
+              <div>
+                <span class="text-[10px] text-gray-400 block font-mono-tech">HORA ESTIMADA DE ENTREGA</span>
+                <strong class="text-xs text-white">Hoy a las 17:30 hrs</strong>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-gray-400 block font-mono-tech">TIEMPO RESTANTE</span>
+              <span id="countdown-timer" class="font-mono-tech font-extrabold text-red-400 text-sm">01:14:28</span>
+            </div>
+          </div>
+
+          <!-- VEHICLE HUD HEADER (Audi A4 2.0 TFSI) -->
+          <div class="bg-[#edeeef] rounded-2xl p-4 shadow-sm border border-gray-200 relative overflow-hidden">
+            <div class="flex items-start justify-between z-10 relative">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-extrabold text-lg text-[#0a1422]">Audi A4 2.0 TFSI</h2>
+                  <span class="bg-gray-200 text-gray-800 text-[10px] font-mono-tech px-1.5 py-0.5 rounded font-bold">2022</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="font-mono-tech text-xs bg-white text-gray-900 px-2 py-0.5 rounded border border-gray-300 font-bold tracking-wider">ABC-1234</span>
+                  <span class="text-[11px] text-gray-500 font-mono-tech">VIN: WAUE8AF46LA019283</span>
+                </div>
+              </div>
+
+              <div class="bg-[#0a1422] text-white rounded-full px-3 py-1 font-mono-tech text-[10px] font-bold shadow flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="vehicle-status-badge">En Servicio</span>
+              </div>
+            </div>
+
+            <!-- Asesor y Kilometraje -->
+            <div class="mt-3 pt-3 border-t border-gray-300/60 flex items-center justify-between text-xs z-10 relative">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-red-600/10 text-red-700 flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined text-base">engineering</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 text-[10px] block">Asesor Asignado</span>
+                  <span class="font-semibold text-gray-900">Michael T. (Técnico Master)</span>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <span class="text-gray-500 text-[10px] block font-mono-tech">ODÓMETRO</span>
+                <span class="font-mono-tech font-bold text-gray-900 text-xs">48,250 KM</span>
+              </div>
+            </div>
+
+            <!-- Patrón de fondo técnico -->
+            <div class="absolute -right-8 -bottom-8 w-36 h-36 opacity-5 pointer-events-none">
+              <svg class="w-full h-full fill-current text-primary" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-dasharray="8 4" stroke-width="4"></circle>
+                <circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                <path d="M50 10 L50 90 M10 50 L90 50" stroke="currentColor" stroke-width="2"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- PROGRESS TRACK INTERACTIVO (5 ETAPAS) -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col gap-3">
+            <div class="flex justify-between items-end">
+              <div>
+                <h3 class="font-bold text-gray-900 text-xs sm:text-sm">Avance de Orden #RO-8492</h3>
+                <p class="text-[11px] text-gray-500">Toca cualquier etapa para inspeccionar el avance</p>
+              </div>
+              <span id="progress-percentage-label" class="font-mono-tech text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200">Reparación (60%)</span>
+            </div>
+
+            <!-- Tracker Gráfico -->
+            <div class="relative pt-3 pb-2 px-1">
+              <div class="absolute top-7 left-4 right-4 h-1 bg-gray-200 rounded-full"></div>
+              <div id="progress-bar-fill" class="absolute top-7 left-4 h-1 bg-red-600 rounded-full transition-all duration-500" style="width: 50%;"></div>
+              
+              <div class="relative flex justify-between">
+                <!-- Paso 1 -->
+                <button onclick="setServiceStage(1)" class="flex flex-col items-center gap-1 group focus:outline-none">
+                  <div id="step-icon-1" class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow text-xs ring-4 ring-white transition-all">
+                    <span class="material-symbols-outlined text-[15px]">check</span>
+                  </div>
+                  <span class="text-[10px] font-mono-tech font-medium text-gray-700">Recepción</span>
+                </button>
+                <!-- Paso 2 -->
+                <button onclick="setServiceStage(2)" class="flex flex-col items-center gap-1 group focus:outline-none">
+                  <div id="step-icon-2" class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow text-xs ring-4 ring-white transition-all">
+                    <span class="material-symbols-outlined text-[15px]">check</span>
+                  </div>
+                  <span class="text-[10px] font-mono-tech font-medium text-gray-700">Diagnóstico</span>
+                </button>
+                <!-- Paso 3 -->
+                <button onclick="setServiceStage(3)" class="flex flex-col items-center gap-1 group focus:outline-none">
+                  <div id="step-icon-3" class="w-9 h-9 -mt-0.5 rounded-full bg-white text-red-600 border-2 border-red-600 flex items-center justify-center shadow-lg text-xs animate-[pulse_2s_ease-in-out_infinite] ring-4 ring-red-50 transition-all">
+                    <span class="material-symbols-outlined text-[17px]">build</span>
+                  </div>
+                  <span class="text-[10px] font-mono-tech font-bold text-red-700">Reparación</span>
+                </button>
+                <!-- Paso 4 -->
+                <button onclick="setServiceStage(4)" class="flex flex-col items-center gap-1 group focus:outline-none">
+                  <div id="step-icon-4" class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs ring-4 ring-white transition-all">
+                    <span class="material-symbols-outlined text-[15px]">fact_check</span>
+                  </div>
+                  <span class="text-[10px] font-mono-tech text-gray-400">Pruebas</span>
+                </button>
+                <!-- Paso 5 -->
+                <button onclick="setServiceStage(5)" class="flex flex-col items-center gap-1 group focus:outline-none">
+                  <div id="step-icon-5" class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs ring-4 ring-white transition-all">
+                    <span class="material-symbols-outlined text-[15px]">directions_car</span>
+                  </div>
+                  <span class="text-[10px] font-mono-tech text-gray-400">Listo</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Detalle de la Operación Actual -->
+            <div class="mt-2 bg-gray-50 p-3 rounded-xl border border-gray-200/80 flex gap-2.5 items-start">
+              <span class="material-symbols-outlined text-red-600 text-xl shrink-0 mt-0.5">build_circle</span>
+              <div class="text-xs">
+                <h4 id="current-task-title" class="font-bold text-gray-900">Sustitución de Pastillas de Freno Delanteras</h4>
+                <p id="current-task-desc" class="text-gray-600 mt-0.5">Pastillas cerámicas OEM instaladas en bahía 1. Discos rectificados con tolerancia de 0.02mm.</p>
+                <div class="flex items-center gap-3 mt-2 text-[10px] font-mono-tech text-gray-500">
+                  <span class="flex items-center gap-1 text-green-700 font-bold"><span class="material-symbols-outlined text-xs">verified</span> Garantía 12 Meses</span>
+                  <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">tune</span> Calibrado ABS</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- EVIDENCIA FOTOGRÁFICA INTERACTIVA (Inspección Visual del Taller) -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-[10px] font-mono-tech uppercase font-bold text-gray-500">📷 Evidencia del Estado de Piezas</span>
+                <button onclick="openGalleryModal()" class="text-[10px] font-mono-tech text-red-600 hover:underline">Ver Galería (4 fotos)</button>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-2">
+                <!-- Foto 1: Desgaste -->
+                <div onclick="openGalleryModal(0)" class="cursor-pointer group relative bg-gray-100 rounded-xl p-1.5 border border-gray-200 overflow-hidden hover:border-red-500 transition-colors">
+                  <div class="flex justify-between text-[9px] font-mono-tech text-red-700 font-bold mb-1">
+                    <span>Desgaste Crítico</span>
+                    <span class="bg-red-100 px-1 rounded">2.0 mm</span>
+                  </div>
+                  <div class="h-20 bg-gray-300 rounded-lg overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=400&q=80" alt="Pastilla vieja" class="w-full h-full object-cover group-hover:scale-105 transition-transform"/>
+                    <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[8px] font-mono-tech px-1 rounded">Pieza Desmontada</span>
+                  </div>
+                </div>
+
+                <!-- Foto 2: Pieza Nueva -->
+                <div onclick="openGalleryModal(1)" class="cursor-pointer group relative bg-gray-100 rounded-xl p-1.5 border border-gray-200 overflow-hidden hover:border-green-500 transition-colors">
+                  <div class="flex justify-between text-[9px] font-mono-tech text-green-700 font-bold mb-1">
+                    <span>Pieza OEM Nueva</span>
+                    <span class="bg-green-100 px-1 rounded">12.0 mm</span>
+                  </div>
+                  <div class="h-20 bg-gray-300 rounded-lg overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=400&q=80" alt="Pastilla nueva" class="w-full h-full object-cover group-hover:scale-105 transition-transform"/>
+                    <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[8px] font-mono-tech px-1 rounded">Instalada</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONTROLES EXCLUSIVOS DEL TALLER PRO (Si se activa el modo Mecánico) -->
+            <div id="tech-controls" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl flex flex-col gap-2">
+              <span class="text-[10px] font-mono-tech uppercase font-bold text-amber-800 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">handyman</span>
+                Acciones de Técnico de Bahía
+              </span>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <button onclick="advanceStage()" class="px-2.5 py-1.5 bg-[#0a1422] hover:bg-[#1f2937] text-white rounded-lg font-mono-tech text-[10px] flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">fast_forward</span> Avanzar Etapa
+                </button>
+                <button onclick="triggerNewAddonAlert()" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-mono-tech text-[10px] flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">add_alert</span> Generar Alerta de Fuga
+                </button>
+                <button onclick="switchScreen('checklist')" class="px-2.5 py-1.5 bg-white border border-gray-300 text-gray-800 rounded-lg font-mono-tech text-[10px] flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">fact_check</span> Registrar Checklist
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BOTONES DE ACCIÓN RÁPIDA -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="switchScreen('messages')" class="h-11 bg-[#0a1422] hover:bg-[#1f2937] text-white font-mono-tech text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 shadow hover:shadow-md transition-all active:scale-95">
+              <span class="material-symbols-outlined text-base">chat</span>
+              <span>Mensaje al Asesor</span>
+            </button>
+            <button onclick="openEstimateModal()" class="h-11 bg-white hover:bg-gray-50 text-gray-800 font-mono-tech text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 shadow-sm border border-gray-300 transition-colors active:scale-95">
+              <span class="material-symbols-outlined text-base">receipt_long</span>
+              <span>Ver Cotización</span>
+            </button>
+          </div>
+
+          <!-- BOTÓN PARA COMPARTIR SEGUIMIENTO POR WHATSAPP -->
+          <button onclick="shareTrackingLink()" class="w-full py-2 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl text-xs font-mono-tech font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <span class="material-symbols-outlined text-sm">share</span>
+            <span>Compartir Enlace de Seguimiento por WhatsApp</span>
+          </button>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 3: CHECKLIST DE INSPECCIÓN DE 25 PUNTOS (NUEVA) -->
+        <!-- ======================================================== -->
+        <section id="screen-checklist" class="p-4 flex flex-col gap-3.5">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col gap-3">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-gray-900">Bitácora de Inspección Técnica</h3>
+                <p class="text-[11px] text-gray-500">Revisión multipunto de seguridad vehicular</p>
+              </div>
+              <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold">25/25 Verificados</span>
+            </div>
+
+            <!-- Semáforo de Estado General -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono-tech">
+              <div class="bg-green-50 border border-green-200 rounded-xl p-2">
+                <span class="text-base font-extrabold text-green-700 block">21</span>
+                <span class="text-[9px] text-green-800 font-bold">Óptimo (Verde)</span>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                <span class="text-base font-extrabold text-amber-700 block">3</span>
+                <span class="text-[9px] text-amber-800 font-bold">Atención (Ámbar)</span>
+              </div>
+              <div class="bg-red-50 border border-red-200 rounded-xl p-2">
+                <span class="text-base font-extrabold text-red-700 block">1</span>
+                <span class="text-[9px] text-red-800 font-bold">Crítico (Rojo)</span>
+              </div>
+            </div>
+
+            <!-- Lista de Puntos de Inspección -->
+            <div class="flex flex-col gap-2 mt-1 text-xs">
+              
+              <!-- Punto 1: Frenos -->
+              <div class="bg-red-50/60 p-2.5 rounded-xl border border-red-200 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-red-600 shrink-0"></span>
+                  <div>
+                    <strong class="text-gray-900 block leading-tight">Pastillas y Discos Delanteros</strong>
+                    <span class="text-[10px] text-red-700">Espesor 2mm • En proceso de sustitución</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono-tech font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">En Taller</span>
+              </div>
+
+              <!-- Punto 2: Batería -->
+              <div class="bg-green-50/60 p-2.5 rounded-xl border border-green-200 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-green-500 shrink-0"></span>
+                  <div>
+                    <strong class="text-gray-900 block leading-tight">Voltaje y Salud de Batería AGM</strong>
+                    <span class="text-[10px] text-gray-500">12.6V en reposo • 14.2V con alternador</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono-tech font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">100% OK</span>
+              </div>
+
+              <!-- Punto 3: Neumáticos -->
+              <div class="bg-amber-50/60 p-2.5 rounded-xl border border-amber-200 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
+                  <div>
+                    <strong class="text-gray-900 block leading-tight">Presión y Banda de Rodamiento</strong>
+                    <span class="text-[10px] text-amber-800">32 PSI • 4.5mm de profundidad (Próximo cambio 10k km)</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono-tech font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Vigilar</span>
+              </div>
+
+              <!-- Punto 4: Fluidos -->
+              <div class="bg-green-50/60 p-2.5 rounded-xl border border-green-200 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-green-500 shrink-0"></span>
+                  <div>
+                    <strong class="text-gray-900 block leading-tight">Aceite Motor Sintético 5W-30</strong>
+                    <span class="text-[10px] text-gray-500">Nivel al máximo • Sustituido hace 2 días</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono-tech font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">100% OK</span>
+              </div>
+
+              <!-- Punto 5: Escaneo OBD2 -->
+              <div class="bg-green-50/60 p-2.5 rounded-xl border border-green-200 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-green-500 shrink-0"></span>
+                  <div>
+                    <strong class="text-gray-900 block leading-tight">Diagnóstico Electrónico OBD2 / CAN-BUS</strong>
+                    <span class="text-[10px] text-gray-500">0 códigos de falla DTC en motor y transmisión</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono-tech font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">Sin Códigos</span>
+              </div>
+
+            </div>
+
+            <button onclick="showToast('Reporte de 25 puntos exportado a PDF.', 'picture_as_pdf')" class="w-full mt-2 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-mono-tech text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-base">download</span>
+              <span>Descargar Bitácora Técnica Completa</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 4: MENSAJES & NOTA DE VOZ DEL MECÁNICO         -->
+        <!-- ======================================================== -->
+        <section id="screen-messages" class="flex-1 flex flex-col p-4 bg-[#f8f9fa]">
+          
+          <!-- Lista de Contactos & Chats -->
+          <div id="messages-list-view" class="flex flex-col gap-3">
+            
+            <!-- Buscador -->
+            <div class="relative w-full">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">search</span>
+              <input type="text" placeholder="Buscar mensajes, mecánicos u órdenes..." class="w-full bg-[#edeeef] rounded-xl py-2 pl-9 pr-3 text-xs text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#0a1422] focus:bg-white transition-all"/>
+            </div>
+
+            <!-- Contactos Directos -->
+            <div>
+              <span class="text-[10px] font-mono-tech uppercase font-bold text-gray-500 block mb-2">Canales de Comunicación</span>
+              <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="openChatWith('Michael T.')" class="flex flex-col items-center gap-1 min-w-[62px] focus:outline-none">
+                  <div class="relative w-12 h-12 rounded-full overflow-hidden bg-gray-200 border-2 border-red-500 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Michael" class="w-full h-full object-cover"/>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-gray-800 truncate w-full text-center">Michael (Mec.)</span>
+                </button>
+
+                <button onclick="openChatWith('Sarah Jenkins')" class="flex flex-col items-center gap-1 min-w-[62px] focus:outline-none">
+                  <div class="relative w-12 h-12 rounded-full overflow-hidden bg-gray-200 border-2 border-white shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" alt="Sarah" class="w-full h-full object-cover"/>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-gray-800 truncate w-full text-center">Sarah (Asesora)</span>
+                </button>
+
+                <button onclick="openChatWith('Mike Torres')" class="flex flex-col items-center gap-1 min-w-[62px] focus:outline-none">
+                  <div class="relative w-12 h-12 rounded-full overflow-hidden bg-gray-200 border-2 border-white shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80" alt="Mike" class="w-full h-full object-cover"/>
+                  </div>
+                  <span class="text-[10px] font-bold text-gray-800 truncate w-full text-center">Mike (Partes)</span>
+                </button>
+
+                <button onclick="openChatWith('Recepción')" class="flex flex-col items-center gap-1 min-w-[62px] focus:outline-none">
+                  <div class="w-12 h-12 rounded-full bg-[#1f2937] text-white flex items-center justify-center shadow-sm">
+                    <span class="material-symbols-outlined text-lg">storefront</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-gray-800 truncate w-full text-center">Recepción</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Lista de Conversaciones -->
+            <div class="flex flex-col gap-2 mt-1">
+              <!-- Chat 1: Michael T. (Con nota de voz) -->
+              <button onclick="openChatWith('Michael T.')" class="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200 shadow-sm hover:border-red-500 text-left transition-all relative overflow-hidden group">
+                <div class="absolute left-0 top-0 bottom-0 w-1 bg-red-600"></div>
+                <div class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-gray-200">
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Michael T." class="w-full h-full object-cover"/>
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex justify-between items-baseline mb-0.5">
+                    <span class="font-bold text-xs text-gray-900 truncate">Michael T. (Técnico Master)</span>
+                    <span class="font-mono-tech text-[10px] text-red-600 font-bold">11:05 AM</span>
+                  </div>
+                  <p class="text-xs text-gray-800 font-medium flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-red-600">mic</span>
+                    <span class="truncate">Nota de voz: Explicación de rectificado (0:38)</span>
+                  </p>
+                  <span class="text-[10px] text-gray-500 font-mono-tech">Bahía 1 • Audi A4</span>
+                </div>
+                <span class="w-5 h-5 rounded-full bg-red-600 text-white font-mono-tech text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              </button>
+
+              <!-- Chat 2: Sarah Jenkins -->
+              <button onclick="openChatWith('Sarah Jenkins')" class="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200 shadow-sm hover:border-gray-400 text-left transition-all">
+                <div class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-gray-200">
+                  <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" alt="Sarah Jenkins" class="w-full h-full object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex justify-between items-baseline mb-0.5">
+                    <span class="font-bold text-xs text-gray-900 truncate">Sarah Jenkins</span>
+                    <span class="font-mono-tech text-[10px] text-gray-400">10:42 AM</span>
+                  </div>
+                  <p class="text-xs text-gray-600 truncate">Cliente aprobó la orden #8492. Repuestos en bahía.</p>
+                  <span class="text-[10px] text-gray-500">Asesora de Servicio Principal</span>
+                </div>
+              </button>
+
+              <!-- Chat 3: Mike Torres -->
+              <button onclick="openChatWith('Mike Torres')" class="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200 shadow-sm hover:border-gray-400 text-left transition-all">
+                <div class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-gray-200">
+                  <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80" alt="Mike Torres" class="w-full h-full object-cover"/>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex justify-between items-baseline mb-0.5">
+                    <span class="font-bold text-xs text-gray-900 truncate">Mike Torres (Almacén)</span>
+                    <span class="font-mono-tech text-[10px] text-gray-400">Ayer</span>
+                  </div>
+                  <p class="text-xs text-gray-600 truncate">Confirmado el lote de pastillas cerámicas OEM.</p>
+                  <span class="text-[10px] text-gray-500">Logística de Repuestos</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ventana de Chat Interactivo (Con Nota de Voz Reproducible) -->
+          <div id="messages-chat-view" class="hidden flex-1 flex flex-col -m-4 bg-white">
+            <!-- Header del Chat -->
+            <div class="p-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <button onclick="closeActiveChat()" class="p-1 rounded-lg hover:bg-gray-200 text-gray-700">
+                  <span class="material-symbols-outlined text-xl">arrow_back</span>
+                </button>
+                <div class="w-8 h-8 rounded-full bg-[#0a1422] text-white flex items-center justify-center font-bold text-xs" id="chat-active-avatar">
+                  MT
+                </div>
+                <div>
+                  <h3 class="font-bold text-xs text-gray-900 leading-tight" id="chat-active-name">Michael T.</h3>
+                  <span class="text-[10px] text-green-600 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> En bahía de trabajo • Audi A4
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button onclick="showToast('Llamando por telefonía IP al técnico...', 'call')" class="p-1.5 rounded-lg text-gray-600 hover:bg-gray-200">
+                  <span class="material-symbols-outlined text-lg">call</span>
+                </button>
+                <button onclick="openEstimateModal()" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50" title="Ver cotización">
+                  <span class="material-symbols-outlined text-lg">receipt_long</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Burbujas de Mensaje -->
+            <div id="chat-bubbles-container" class="flex-1 p-3 overflow-y-auto custom-scrollbar flex flex-col gap-2.5 bg-gray-50/70 text-xs">
+              
+              <!-- NOTA DE VOZ DEL MECÁNICO (Reproductor Interactivo) -->
+              <div class="flex items-end gap-2 max-w-[90%]">
+                <div class="w-6 h-6 rounded-full bg-[#0a1422] text-white flex items-center justify-center text-[10px] font-bold shrink-0">MT</div>
+                <div class="bg-white border border-gray-200 p-3 rounded-2xl rounded-bl-none shadow-sm text-gray-800 flex flex-col gap-2 w-full">
+                  <span class="font-bold text-[11px] text-gray-900 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-red-600">record_voice_over</span>
+                    Mensaje de Voz del Mecánico Michael T.
+                  </span>
+                  
+                  <!-- Control de Audio Simulado -->
+                  <div class="bg-gray-100 rounded-xl p-2 flex items-center gap-2">
+                    <button type="button" onclick="toggleVoiceNotePlay(this)" class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0 hover:bg-red-700 shadow">
+                      <span class="material-symbols-outlined text-base" id="voice-play-icon">play_arrow</span>
+                    </button>
+                    <div class="flex-1 flex flex-col gap-1">
+                      <div class="h-2 bg-gray-300 rounded-full overflow-hidden">
+                        <div id="voice-progress-bar" class="h-full bg-red-600 rounded-full w-0 transition-all duration-300"></div>
+                      </div>
+                      <div class="flex justify-between text-[9px] font-mono-tech text-gray-500">
+                        <span id="voice-time-label">0:00</span>
+                        <span>0:38</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-gray-600">"Hola Carlos, te confirmo que desmontamos los discos y procedimos al rectificado. Quedaron calibrados a la perfección."</p>
+                  <span class="text-[9px] font-mono-tech text-gray-400 text-right">11:05 AM • Escuchado</span>
+                </div>
+              </div>
+
+              <!-- Mensaje Usuario -->
+              <div class="flex items-end gap-2 max-w-[85%] self-end">
+                <div class="bg-[#0a1422] text-white p-2.5 rounded-2xl rounded-br-none shadow-sm">
+                  <p>¡Muchas gracias Michael! ¿El auto estará listo para las 17:30 como indica el panel?</p>
+                  <div class="flex items-center justify-end gap-1 mt-1 text-[9px] font-mono-tech text-gray-400">
+                    <span>11:08 AM</span>
+                    <span class="material-symbols-outlined text-xs text-blue-400">done_all</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Respuesta Asesor -->
+              <div class="flex items-end gap-2 max-w-[85%]">
+                <div class="w-6 h-6 rounded-full bg-[#0a1422] text-white flex items-center justify-center text-[10px] font-bold shrink-0">MT</div>
+                <div class="bg-white border border-gray-200 p-2.5 rounded-2xl rounded-bl-none shadow-sm text-gray-800">
+                  <p>Afirmativo Carlos. En 40 minutos entra a dinamómetro y lavado de cortesía. Te avisaremos apenas esté listo.</p>
+                  <span class="text-[9px] font-mono-tech text-gray-400 block text-right mt-1">11:10 AM</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Chips de Respuesta Rápida -->
+            <div class="px-3 py-1.5 bg-white border-t border-gray-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+              <button onclick="sendQuickReply('¡Excelente, quedo atento al aviso de entrega!')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10px] font-mono-tech shrink-0">👍 Quedo atento</button>
+              <button onclick="sendQuickReply('¿Me puedes enviar foto del repuesto instalado?')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10px] font-mono-tech shrink-0">📷 Foto del repuesto</button>
+              <button onclick="sendQuickReply('¿El pago se puede hacer con tarjeta o transferencia?')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10px] font-mono-tech shrink-0">💳 Métodos de pago</button>
+            </div>
+
+            <!-- Caja de Texto y Envío -->
+            <form onsubmit="handleSendMessage(event)" class="p-2.5 bg-white border-t border-gray-200 flex items-center gap-2">
+              <button type="button" onclick="showToast('Simulador: Imagen de repuesto adjuntada.', 'image')" class="p-1.5 text-gray-500 hover:text-gray-800">
+                <span class="material-symbols-outlined text-xl">attach_file</span>
+              </button>
+              <input id="chat-input" type="text" placeholder="Escribe un mensaje al taller..." class="flex-1 bg-gray-100 border border-transparent rounded-full px-3 py-2 text-xs text-gray-900 focus:outline-none focus:bg-white focus:border-gray-300"/>
+              <button type="submit" class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition-colors shadow">
+                <span class="material-symbols-outlined text-base">send</span>
+              </button>
+            </form>
+          </div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 5: FACTURACIÓN, PAGOS Y COMPROBANTES FISCALES -->
+        <!-- ======================================================== -->
+        <section id="screen-invoices" class="p-4 flex flex-col gap-3.5">
+          
+          <!-- Resumen de Mantenimientos Anteriores -->
+          <div class="bg-[#edeeef] rounded-2xl p-4 shadow-sm border border-gray-200 relative overflow-hidden">
+            <div class="flex justify-between items-start z-10 relative">
+              <div>
+                <h2 class="font-bold text-gray-900 text-sm">Historial de Mantenimiento</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Audi A4 • VIN: WAUE8AF46LA019283</p>
+              </div>
+              <div class="bg-[#0a1422] text-white px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                <span class="material-symbols-outlined text-green-400 text-xs">verified</span>
+                <span class="font-mono-tech text-[10px] font-bold">Garantía Activa</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-3 z-10 relative">
+              <div class="bg-white rounded-xl p-2.5 border border-gray-200/80 flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">oil_barrel</span>
+                </div>
+                <div>
+                  <span class="text-[9px] font-mono-tech text-gray-500 block">Aceite Motor</span>
+                  <span class="text-xs font-bold text-gray-900">5W-30 Sintético</span>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border border-gray-200/80 flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">tire_repair</span>
+                </div>
+                <div>
+                  <span class="text-[9px] font-mono-tech text-gray-500 block">Alineación</span>
+                  <span class="text-xs font-bold text-gray-900">Láser 4 Ruedas</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtros de Facturas -->
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-gray-900 text-xs sm:text-sm">Comprobantes & Facturas</h3>
+            <div class="flex items-center gap-1 bg-gray-200 p-0.5 rounded-lg text-[10px] font-mono-tech">
+              <button onclick="filterInvoices('all')" id="filter-all-btn" class="px-2 py-0.5 rounded bg-white text-gray-900 font-bold shadow-sm">Todas</button>
+              <button onclick="filterInvoices('pending')" id="filter-pending-btn" class="px-2 py-0.5 rounded text-gray-600 hover:text-gray-900">Pendientes</button>
+              <button onclick="filterInvoices('paid')" id="filter-paid-btn" class="px-2 py-0.5 rounded text-gray-600 hover:text-gray-900">Pagadas</button>
+            </div>
+          </div>
+
+          <!-- Listado de Facturas -->
+          <div class="flex flex-col gap-2.5" id="invoices-list-container">
+            
+            <!-- FACTURA ACTUAL: INV-8924 (Pendiente o Pagada dinámicamente) -->
+            <div id="card-inv-8924" class="invoice-item invoice-pending bg-white rounded-2xl p-4 shadow-sm border border-gray-200 relative overflow-hidden flex flex-col gap-2">
+              <div id="inv-accent-8924" class="absolute left-0 top-0 bottom-0 w-1.5 bg-red-600"></div>
+              
+              <div class="pl-2 flex justify-between items-start">
+                <div>
+                  <span class="text-[10px] font-mono-tech text-gray-500">INV-8924 • 24 Oct 2026</span>
+                  <h4 class="font-bold text-xs text-gray-900 mt-0.5" id="inv-title-8924">Servicio 50k Millas + Pastillas Cerámicas OEM</h4>
+                </div>
+                <div id="inv-badge-8924" class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full flex items-center gap-1 text-[10px] font-mono-tech font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                  <span>Pendiente</span>
+                </div>
+              </div>
+
+              <div class="pl-2 flex justify-between items-end pt-1">
+                <div>
+                  <span class="text-[10px] font-mono-tech text-gray-400">Total a Liquidar</span>
+                  <span id="inv-amount-8924" class="font-extrabold text-base text-gray-900 block font-mono-tech">$450.00 USD</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="viewPrintableInvoice('INV-8924')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors" title="Ver Factura Fiscal">
+                    <span class="material-symbols-outlined text-[17px]">description</span>
+                  </button>
+                  <button id="pay-btn-8924" onclick="openPaymentModal('INV-8924')" class="px-3 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white font-mono-tech text-xs font-bold flex items-center gap-1 shadow transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-sm">payment</span>
+                    <span>Pagar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Factura 2: Pagada (INV-8112) -->
+            <div class="invoice-item invoice-paid bg-white rounded-2xl p-4 shadow-sm border border-gray-200 relative overflow-hidden flex flex-col gap-2">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-green-500"></div>
+              
+              <div class="pl-2 flex justify-between items-start">
+                <div>
+                  <span class="text-[10px] font-mono-tech text-gray-500">INV-8112 • 12 Jun 2026</span>
+                  <h4 class="font-bold text-xs text-gray-900 mt-0.5">Sustitución de Batería AGM Varta</h4>
+                </div>
+                <div class="bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold">
+                  ✓ Pagado
+                </div>
+              </div>
+
+              <div class="pl-2 flex justify-between items-end pt-1">
+                <div>
+                  <span class="text-[10px] font-mono-tech text-gray-400">Total Cobrado</span>
+                  <span class="font-extrabold text-base text-gray-900 block font-mono-tech">$325.50 USD</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="viewPrintableInvoice('INV-8112')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors" title="Descargar Factura">
+                    <span class="material-symbols-outlined text-[17px]">download</span>
+                  </button>
+                  <button onclick="viewPrintableInvoice('INV-8112')" class="px-2.5 h-8 rounded-full bg-gray-100 text-gray-700 text-xs font-mono-tech font-semibold">
+                    Ver PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Factura 3: Pagada (INV-7450) -->
+            <div class="invoice-item invoice-paid bg-white rounded-2xl p-4 shadow-sm border border-gray-200 relative overflow-hidden flex flex-col gap-2 opacity-85">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-green-500"></div>
+              
+              <div class="pl-2 flex justify-between items-start">
+                <div>
+                  <span class="text-[10px] font-mono-tech text-gray-500">INV-7450 • 05 Ene 2026</span>
+                  <h4 class="font-bold text-xs text-gray-900 mt-0.5">Instalación Neumáticos de Invierno</h4>
+                </div>
+                <div class="bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold">
+                  ✓ Pagado
+                </div>
+              </div>
+
+              <div class="pl-2 flex justify-between items-end pt-1">
+                <div>
+                  <span class="text-[10px] font-mono-tech text-gray-400">Total Cobrado</span>
+                  <span class="font-extrabold text-base text-gray-900 block font-mono-tech">$120.00 USD</span>
+                </div>
+                <button onclick="viewPrintableInvoice('INV-7450')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-[17px]">download</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 6: BAHÍAS DE TRABAJO & GESTIÓN TALLER (NUEVA)   -->
+        <!-- ======================================================== -->
+        <section id="screen-bays" class="p-4 flex flex-col gap-3.5">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col gap-3">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-gray-900">Control de Bahías & Elevadores</h3>
+                <p class="text-[11px] text-gray-500">Gestión de puestos de trabajo en piso del taller</p>
+              </div>
+              <span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold">3/4 Bahías Ocupadas</span>
+            </div>
+
+            <!-- CRONÓMETRO DE MANO DE OBRA EN BAHÍA 1 -->
+            <div class="bg-[#0a1422] text-white p-3.5 rounded-2xl flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono-tech text-red-400 block font-bold">BAHÍA 1 • AUDI A4</span>
+                <span class="text-xs text-gray-300">Cronómetro de Mano de Obra:</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="labor-timer" class="font-mono-tech text-base font-extrabold text-green-400">01:42:15</span>
+                <button onclick="toggleLaborTimer(this)" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 rounded-lg text-xs font-mono-tech font-bold text-white flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">pause</span>
+                  <span id="timer-btn-text">Pausar</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Listado de Bahías -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              
+              <!-- Bahía 1 -->
+              <div class="p-3 bg-red-50/50 rounded-xl border border-red-200 flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono-tech font-extrabold text-xs text-red-700">BAHÍA 1 (Elevador 2 Columnas)</span>
+                  <span class="text-[9px] font-mono-tech bg-red-600 text-white px-1.5 py-0.5 rounded">En Reparación</span>
+                </div>
+                <strong class="text-xs text-gray-900">Audi A4 2.0 TFSI (ABC-1234)</strong>
+                <div class="text-[11px] text-gray-600">
+                  <span>Mecánico: Michael T.</span> • <span class="text-red-700 font-bold">Pastillas y Rectificado</span>
+                </div>
+              </div>
+
+              <!-- Bahía 2 -->
+              <div class="p-3 bg-amber-50/50 rounded-xl border border-amber-200 flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono-tech font-extrabold text-xs text-amber-800">BAHÍA 2 (Alineación Láser)</span>
+                  <span class="text-[9px] font-mono-tech bg-amber-500 text-white px-1.5 py-0.5 rounded">Alineando</span>
+                </div>
+                <strong class="text-xs text-gray-900">Ford F-150 Lariat (XYZ-9876)</strong>
+                <div class="text-[11px] text-gray-600">
+                  <span>Mecánico: Javier R.</span> • <span>Suspensión delantera</span>
+                </div>
+              </div>
+
+              <!-- Bahía 3 -->
+              <div class="p-3 bg-blue-50/50 rounded-xl border border-blue-200 flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono-tech font-extrabold text-xs text-blue-800">BAHÍA 3 (Escaneo Eléctrico)</span>
+                  <span class="text-[9px] font-mono-tech bg-blue-600 text-white px-1.5 py-0.5 rounded">Diagnóstico</span>
+                </div>
+                <strong class="text-xs text-gray-900">BMW Serie 3 330i (CD-4567)</strong>
+                <div class="text-[11px] text-gray-600">
+                  <span>Mecánico: Andrés M.</span> • <span>Check Engine OBD2</span>
+                </div>
+              </div>
+
+              <!-- Bahía 4 (Libre) -->
+              <div class="p-3 bg-green-50/50 rounded-xl border border-green-200 flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono-tech font-extrabold text-xs text-green-800">BAHÍA 4 (Rápida)</span>
+                  <span class="text-[9px] font-mono-tech bg-green-600 text-white px-1.5 py-0.5 rounded">Disponible</span>
+                </div>
+                <strong class="text-xs text-gray-900">Bahía Libre para Recepción</strong>
+                <div class="text-[11px] text-gray-500">
+                  <span>Próximo turno: 18:00 hrs</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- PANTALLA 7: FICHA TÉCNICA DEL VEHÍCULO & PERFIL          -->
+        <!-- ======================================================== -->
+        <section id="screen-profile" class="p-4 flex flex-col gap-3.5">
+          
+          <!-- Ficha del Propietario -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#0a1422] text-white flex items-center justify-center font-bold text-base font-mono-tech shadow">
+                CM
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-gray-900">Carlos Mendoza</h3>
+                <p class="text-xs text-gray-500">carlos.mendoza@cliente.com • +52 55 1234 5678</p>
+                <span class="inline-block mt-1 text-[9px] font-mono-tech bg-green-50 text-green-700 px-2 py-0.5 rounded border border-green-200 font-bold">Cliente Frecuente Gold</span>
+              </div>
+            </div>
+
+            <!-- Ficha Técnica de la Unidad -->
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80">
+              <span class="text-[10px] font-mono-tech uppercase font-bold text-gray-500 block mb-2">🚘 Ficha Técnica Homologada</span>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span class="text-gray-400 text-[9px] block font-mono-tech">VEHÍCULO</span>
+                  <strong class="text-gray-900">Audi A4 Sedan</strong>
+                </div>
+                <div>
+                  <span class="text-gray-400 text-[9px] block font-mono-tech">AÑO / MOTOR</span>
+                  <strong class="text-gray-900">2022 • 2.0L Turbo TFSI</strong>
+                </div>
+                <div>
+                  <span class="text-gray-400 text-[9px] block font-mono-tech">PLACA</span>
+                  <strong class="font-mono-tech text-red-600 font-bold">ABC-1234</strong>
+                </div>
+                <div>
+                  <span class="text-gray-400 text-[9px] block font-mono-tech">N° DE SERIE (VIN)</span>
+                  <strong class="font-mono-tech text-gray-900 text-[10px]">WAUE8AF46LA019283</strong>
+                </div>
+                <div>
+                  <span class="text-gray-400 text-[9px] block font-mono-tech">KILOMETRAJE</span>
+                  <strong class="font-mono-tech text-gray-900">48,250 KM</strong>
+                </div>
+                <div>
+                  <span class="text-gray-400 text-[9px] block font-mono-tech">PRÓXIMO SERVICE</span>
+                  <strong class="font-mono-tech text-gray-900">60,000 KM</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Taller Autorizado -->
+            <div class="border-t border-gray-100 pt-2 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-red-600">store</span>
+                <div>
+                  <span class="font-bold text-gray-900 block">Precision Workshop - Matriz Industrial</span>
+                  <span class="text-[10px] text-gray-500">Av. Industrial 400 • Tel: (55) 8000-8324</span>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono-tech text-green-700 bg-green-50 px-2 py-0.5 rounded border border-green-200">Abierto</span>
+            </div>
+          </div>
+
+          <!-- Acciones de Usuario -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col gap-2">
+            <button onclick="toggleAnalysisModal()" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-left transition-colors">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-red-600">analytics</span>
+                <div>
+                  <span class="text-xs font-bold text-red-900 block">Ver Auditoría Técnica & Mejoras</span>
+                  <span class="text-[10px] text-red-600">Informe completo de las 4 pantallas del ZIP</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-red-500 text-base">chevron_right</span>
+            </button>
+
+            <button onclick="switchScreen('login')" class="w-full py-2.5 border border-gray-300 text-red-700 hover:bg-red-50 rounded-xl text-xs font-mono-tech font-bold text-center transition-colors">
+              Cerrar Sesión
+            </button>
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- BOTTOM NAVIGATION BAR MÓVIL -->
+      <nav id="mobile-nav-bar" class="w-full bg-[#f8f9fa] border-t border-gray-200 px-1 py-1 flex justify-around items-center shrink-0 z-40">
+        <!-- Tab 1: Estado -->
+        <button onclick="switchScreen('status')" id="tab-status" class="flex flex-col items-center justify-center w-full py-1 text-red-600 focus:outline-none transition-colors">
+          <span class="material-symbols-outlined text-lg">home</span>
+          <span class="text-[9px] font-mono-tech font-medium mt-0.5">Vehículo</span>
+        </button>
+
+        <!-- Tab 2: Checklist -->
+        <button onclick="switchScreen('checklist')" id="tab-checklist" class="flex flex-col items-center justify-center w-full py-1 text-gray-500 hover:text-gray-800 focus:outline-none transition-colors">
+          <span class="material-symbols-outlined text-lg">fact_check</span>
+          <span class="text-[9px] font-mono-tech font-medium mt-0.5">Inspección</span>
+        </button>
+
+        <!-- Tab 3: Mensajes -->
+        <button onclick="switchScreen('messages')" id="tab-messages" class="flex flex-col items-center justify-center w-full py-1 text-gray-500 hover:text-gray-800 focus:outline-none transition-colors relative">
+          <span class="material-symbols-outlined text-lg">chat</span>
+          <span class="text-[9px] font-mono-tech font-medium mt-0.5">Chat</span>
+          <span class="absolute top-1 right-3 w-2 h-2 bg-red-600 rounded-full animate-ping"></span>
+        </button>
+
+        <!-- Tab 4: Facturas -->
+        <button onclick="switchScreen('invoices')" id="tab-invoices" class="flex flex-col items-center justify-center w-full py-1 text-gray-500 hover:text-gray-800 focus:outline-none transition-colors">
+          <span class="material-symbols-outlined text-lg">description</span>
+          <span class="text-[9px] font-mono-tech font-medium mt-0.5">Facturas</span>
+        </button>
+
+        <!-- Tab 5: Bahías (Taller) -->
+        <button onclick="switchScreen('bays')" id="tab-bays" class="flex flex-col items-center justify-center w-full py-1 text-gray-500 hover:text-gray-800 focus:outline-none transition-colors">
+          <span class="material-symbols-outlined text-lg">garage</span>
+          <span class="text-[9px] font-mono-tech font-medium mt-0.5">Bahías</span>
+        </button>
+      </nav>
+
+    </div>
+
+  </main>
+
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1: AUTORIZACIÓN DE TRABAJO ADICIONAL CON FIRMA     -->
+  <!-- ======================================================== -->
+  <div id="addon-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 border border-gray-200 flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="flex justify-between items-center border-b border-gray-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold">
+            <span class="material-symbols-outlined text-lg">error</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-gray-900 leading-tight">Alerta de Seguridad en Bahía 1</h3>
+            <span class="text-[10px] font-mono-tech text-gray-500">Hallazgo durante la instalación</span>
+          </div>
+        </div>
+        <button onclick="closeAddonModal()" class="text-gray-400 hover:text-gray-700">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="bg-red-50 rounded-2xl p-3 border border-red-200 text-xs">
+        <span class="text-[10px] font-mono-tech uppercase font-bold text-red-700 block mb-1">DETECCIÓN TÉCNICA</span>
+        <p class="text-gray-800 leading-relaxed">
+          Al desmontar la mordaza delantera derecha, el técnico detectó <strong>fuga de líquido en el retén del pistón de freno</strong>. Si no se sustituye el sello, el líquido contaminará las pastillas nuevas recién instaladas.
+        </p>
+        <div class="mt-2 pt-2 border-t border-red-200 flex justify-between items-baseline font-mono-tech">
+          <span class="text-gray-600 text-[11px]">Costo adicional (Pieza + Mano obra):</span>
+          <strong class="text-red-700 text-sm">+$65.00 USD</strong>
+        </div>
+      </div>
+
+      <!-- Canvas de Firma Digital Táctil -->
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between items-center text-[10px] font-mono-tech text-gray-500">
+          <span>FIRMA DIGITAL DEL CLIENTE</span>
+          <button type="button" onclick="clearSignature()" class="text-red-600 hover:underline">Borrar Firma</button>
+        </div>
+        <canvas id="signature-canvas" width="340" height="90" class="w-full h-20 bg-gray-50 border border-gray-300 rounded-xl cursor-crosshair touch-none"></canvas>
+        <span class="text-[9px] text-gray-400 text-center">Firma en el recuadro con el dedo o ratón para autorizar</span>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="approveAddonWork()" class="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-mono-tech text-xs font-bold shadow flex items-center justify-center gap-1 transition-transform active:scale-95">
+          <span class="material-symbols-outlined text-sm">check</span>
+          <span>Aprobar Reparación (+$65)</span>
+        </button>
+        <button onclick="rejectAddonWork()" class="py-2.5 px-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl font-mono-tech text-xs font-medium">
+          Rechazar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- MODAL 2: PASARELA DE PAGO MULTIMÉTODO                    -->
+  <!-- ======================================================== -->
+  <div id="payment-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 border border-gray-200 flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="flex justify-between items-center border-b border-gray-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold">
+            <span class="material-symbols-outlined text-base">credit_card</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-gray-900">Checkout Seguro de Taller</h3>
+            <span class="text-[10px] font-mono-tech text-gray-500" id="modal-invoice-id">INV-8924</span>
+          </div>
+        </div>
+        <button onclick="closePaymentModal()" class="text-gray-400 hover:text-gray-700">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Resumen a Pagar -->
+      <div class="bg-gray-50 rounded-2xl p-3 border border-gray-200 flex justify-between items-center">
+        <div>
+          <span class="text-[10px] font-mono-tech text-gray-500 block">TOTAL A LIQUIDAR</span>
+          <span class="text-xs font-bold text-gray-800" id="modal-pay-concept">Servicio 50k + Pastillas</span>
+        </div>
+        <span class="text-lg font-extrabold text-red-600 font-mono-tech" id="modal-pay-total">$450.00 USD</span>
+      </div>
+
+      <!-- Selector de Método de Pago -->
+      <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono-tech">
+        <button onclick="selectPayMethod('card')" id="pay-method-card" class="py-2 rounded-xl border border-red-500 bg-red-50 text-red-700 font-bold flex flex-col items-center gap-0.5">
+          <span class="material-symbols-outlined text-sm">credit_card</span>
+          <span>Tarjeta</span>
+        </button>
+        <button onclick="selectPayMethod('spei')" id="pay-method-spei" class="py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 flex flex-col items-center gap-0.5">
+          <span class="material-symbols-outlined text-sm">account_balance</span>
+          <span>Transferencia</span>
+        </button>
+        <button onclick="selectPayMethod('applepay')" id="pay-method-applepay" class="py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 flex flex-col items-center gap-0.5">
+          <span class="material-symbols-outlined text-sm">contactless</span>
+          <span>Apple Pay</span>
+        </button>
+      </div>
+
+      <!-- VISTA 1: TARJETA -->
+      <div id="pay-view-card" class="flex flex-col gap-2">
+        <div class="bg-gradient-to-tr from-[#0a1422] to-[#1f2937] text-white p-3.5 rounded-2xl shadow flex flex-col justify-between h-28">
+          <div class="flex justify-between items-center">
+            <span class="font-mono-tech text-[9px] tracking-widest text-red-400">PRECISION PAY</span>
+            <span class="font-bold italic text-xs">VISA</span>
+          </div>
+          <div class="font-mono-tech text-xs tracking-widest text-center">
+            •••• •••• •••• 4829
+          </div>
+          <div class="flex justify-between items-end text-[9px] font-mono-tech text-gray-300">
+            <span>CARLOS MENDOZA</span>
+            <span>08/29</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISTA 2: TRANSFERENCIA SPEI -->
+      <div id="pay-view-spei" class="hidden flex flex-col gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-200 text-xs">
+        <span class="text-[10px] font-mono-tech uppercase font-bold text-gray-500">DATOS DE TRANSFERENCIA SPEI</span>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">Banco:</span>
+          <strong class="text-gray-900">BBVA Bancomer</strong>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">CLABE:</span>
+          <strong class="font-mono-tech text-gray-900">012180004567891234</strong>
+        </div>
+        <button type="button" onclick="copyClabe()" class="mt-1 py-1 bg-white border border-gray-300 rounded-lg text-[10px] font-mono-tech text-gray-700 flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-xs">content_copy</span> Copiar CLABE Interbancaria
+        </button>
+      </div>
+
+      <!-- VISTA 3: APPLE / GOOGLE PAY -->
+      <div id="pay-view-applepay" class="hidden flex flex-col items-center justify-center py-3 bg-black text-white rounded-2xl gap-1">
+        <span class="material-symbols-outlined text-2xl">fingerprint</span>
+        <span class="text-xs font-mono-tech">Doble clic para pagar con Apple Pay</span>
+      </div>
+
+      <button onclick="executePaymentTransaction()" id="btn-submit-payment" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-mono-tech text-xs font-bold rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95">
+        <span class="material-symbols-outlined text-sm">lock</span>
+        <span id="btn-submit-payment-text">PAGAR AHORA ($450.00 USD)</span>
+      </button>
+
+      <span class="text-[9px] text-center text-gray-400 flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-xs text-green-600">verified_user</span> Cifrado TLS 256-bit • Precision Workshop Payment Gateway
+      </span>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- MODAL 3: COMPROBANTE FISCAL OFICIAL / FACTURA DIGITAL   -->
+  <!-- ======================================================== -->
+  <div id="printable-invoice-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[130] hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-xl bg-white text-gray-900 rounded-3xl shadow-2xl p-6 sm:p-8 border border-gray-200 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200 my-auto">
+      
+      <!-- Cabecera de la Factura -->
+      <div class="flex justify-between items-start border-b border-gray-200 pb-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-8 h-8 rounded bg-red-600 text-white flex items-center justify-center font-black text-sm">PW</span>
+            <span class="font-extrabold text-base tracking-tight text-gray-900">PRECISION WORKSHOP S.A. DE C.V.</span>
+          </div>
+          <p class="text-[11px] text-gray-500">RFC: PWO-210819-7H2 • Régimen General de Ley</p>
+          <p class="text-[11px] text-gray-500">Av. Industrial 400, Zona Norte • Tel: (55) 8000-8324</p>
+        </div>
+
+        <div class="text-right">
+          <span class="font-mono-tech text-xs text-red-600 font-bold block" id="pdf-invoice-number">FACTURA: INV-8924</span>
+          <span class="text-[10px] text-gray-400 font-mono-tech block">FECHA: 24/10/2026</span>
+          <span class="inline-block mt-1 text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold" id="pdf-invoice-status-badge">PAGADA</span>
+        </div>
+      </div>
+
+      <!-- Datos del Cliente y Vehículo -->
+      <div class="grid grid-cols-2 gap-4 bg-gray-50 p-3.5 rounded-xl border border-gray-200 text-xs">
+        <div>
+          <span class="text-[10px] font-mono-tech text-gray-400 block">DATOS DEL CLIENTE</span>
+          <strong class="text-gray-900 block">Carlos Mendoza</strong>
+          <span class="text-gray-500 text-[11px]">carlos.mendoza@cliente.com</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono-tech text-gray-400 block">VEHÍCULO & ORDEN</span>
+          <strong class="text-gray-900 block">Audi A4 2022 (ABC-1234)</strong>
+          <span class="text-gray-500 text-[11px] font-mono-tech">VIN: WAUE8AF46LA019283</span>
+        </div>
+      </div>
+
+      <!-- Tabla de Conceptos Desglosados -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-gray-200 text-[10px] font-mono-tech text-gray-500 uppercase">
+              <th class="py-2">Ref / Código</th>
+              <th class="py-2">Descripción del Servicio / Repuesto</th>
+              <th class="py-2 text-right">Cant.</th>
+              <th class="py-2 text-right">P. Unit</th>
+              <th class="py-2 text-right">Importe</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100" id="pdf-invoice-rows">
+            <tr>
+              <td class="py-2 font-mono-tech text-[10px] text-gray-500">8K0-698-151-H</td>
+              <td class="py-2 font-medium">Juego Pastillas Frenos OEM Audi Genuine (Cerámicas)</td>
+              <td class="py-2 text-right font-mono-tech">1</td>
+              <td class="py-2 text-right font-mono-tech">$210.00</td>
+              <td class="py-2 text-right font-mono-tech font-bold">$210.00</td>
+            </tr>
+            <tr>
+              <td class="py-2 font-mono-tech text-[10px] text-gray-500">8K0-907-637</td>
+              <td class="py-2 font-medium">Sensor Electrónico de Desgaste Delantero</td>
+              <td class="py-2 text-right font-mono-tech">1</td>
+              <td class="py-2 text-right font-mono-tech">$45.00</td>
+              <td class="py-2 text-right font-mono-tech font-bold">$45.00</td>
+            </tr>
+            <tr>
+              <td class="py-2 font-mono-tech text-[10px] text-gray-500">SRV-LABOR-02</td>
+              <td class="py-2 font-medium">Mano de Obra Certificada: Montaje y Rectificado de Discos (2.0 hrs)</td>
+              <td class="py-2 text-right font-mono-tech">2</td>
+              <td class="py-2 text-right font-mono-tech">$70.00</td>
+              <td class="py-2 text-right font-mono-tech font-bold">$140.00</td>
+            </tr>
+            <tr>
+              <td class="py-2 font-mono-tech text-[10px] text-gray-500">DOT4-FLUID</td>
+              <td class="py-2 font-medium">Líquido de Frenos DOT 4 de Alto Rendimiento & Purga</td>
+              <td class="py-2 text-right font-mono-tech">1</td>
+              <td class="py-2 text-right font-mono-tech">$55.00</td>
+              <td class="py-2 text-right font-mono-tech font-bold">$55.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totales y QR Fiscal -->
+      <div class="border-t border-gray-200 pt-3 flex justify-between items-end text-xs">
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 bg-gray-100 border border-gray-300 rounded p-1 flex items-center justify-center">
+            <svg class="w-full h-full text-gray-800" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 4h2v2h-2v-2zm-2-2h2v2h-2v-2zm4-4h2v2h-2v-2z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-[9px] font-mono-tech text-gray-400 block">SELLO DIGITAL SAT / CFDI 4.0</span>
+            <span class="text-[9px] font-mono-tech text-gray-600 block">Folio Fiscal: 9F2A-8812-C3B4-9021</span>
+            <span class="text-[9px] font-mono-tech text-green-700 font-bold block">✓ Timbrado y Verificado</span>
+          </div>
+        </div>
+
+        <div class="text-right font-mono-tech space-y-1">
+          <div class="flex justify-between gap-6 text-gray-500">
+            <span>Subtotal:</span>
+            <span id="pdf-subtotal">$387.93 USD</span>
+          </div>
+          <div class="flex justify-between gap-6 text-gray-500">
+            <span>IVA (16%):</span>
+            <span id="pdf-tax">$62.07 USD</span>
+          </div>
+          <div class="flex justify-between gap-6 text-sm font-extrabold text-gray-900 border-t border-gray-200 pt-1">
+            <span>Total Facturado:</span>
+            <span class="text-red-700" id="pdf-total">$450.00 USD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de Acción no imprimibles -->
+      <div class="flex justify-between items-center pt-3 border-t border-gray-100 no-print">
+        <button onclick="closePrintableInvoice()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-mono-tech font-bold">
+          Cerrar
+        </button>
+        <button onclick="window.print()" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-mono-tech font-bold flex items-center gap-1.5 shadow">
+          <span class="material-symbols-outlined text-sm">print</span>
+          <span>Imprimir / Guardar en PDF</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- MODAL 4: GALERÍA DE EVIDENCIA MULTIMEDIA CON ZOOM        -->
+  <!-- ======================================================== -->
+  <div id="gallery-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[120] hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 text-white rounded-3xl shadow-2xl p-5 border border-slate-700 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <div>
+          <h3 class="font-bold text-sm text-white" id="gallery-image-title">Pastilla de Freno Desgastada (2.0 mm)</h3>
+          <span class="text-[10px] text-gray-400 font-mono-tech">Inspección de Bahía 1 • Audi A4</span>
+        </div>
+        <button onclick="closeGalleryModal()" class="text-gray-400 hover:text-white">
+          <span class="material-symbols-outlined text-xl">close</span>
+        </button>
+      </div>
+
+      <!-- Imagen Principal con Zoom -->
+      <div class="h-64 sm:h-80 bg-black rounded-2xl overflow-hidden relative flex items-center justify-center">
+        <img id="gallery-main-img" src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80" alt="Evidencia" class="w-full h-full object-cover"/>
+        <div class="absolute bottom-2 left-2 bg-black/75 px-3 py-1 rounded-full text-[10px] font-mono-tech text-white" id="gallery-img-tag">
+          Estado Crítico de Seguridad
+        </div>
+      </div>
+
+      <!-- Carrusel de Miniaturas -->
+      <div class="grid grid-cols-4 gap-2 pt-1">
+        <button onclick="selectGalleryPhoto(0)" class="h-14 rounded-lg overflow-hidden border-2 border-red-500 focus:outline-none">
+          <img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover"/>
+        </button>
+        <button onclick="selectGalleryPhoto(1)" class="h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-slate-500 focus:outline-none">
+          <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover"/>
+        </button>
+        <button onclick="selectGalleryPhoto(2)" class="h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-slate-500 focus:outline-none">
+          <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover"/>
+        </button>
+        <button onclick="selectGalleryPhoto(3)" class="h-14 rounded-lg overflow-hidden border-2 border-transparent hover:border-slate-500 focus:outline-none">
+          <img src="https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover"/>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- MODAL 5: INFORME DE ANÁLISIS & MEJORAS DEL SISTEMA       -->
+  <!-- ======================================================== -->
+  <div id="analysis-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[140] hidden flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[90vh] bg-slate-900 text-slate-100 rounded-3xl shadow-2xl border border-slate-700 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="p-4 sm:p-5 bg-[#0a1422] border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center text-white shadow">
+            <span class="material-symbols-outlined text-xl">insights</span>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Auditoría Técnica y Mejoras Implementadas</h2>
+            <p class="text-xs text-red-400 font-mono-tech">Precision Workshop • Arquitectura y Experiencia de Usuario</p>
+          </div>
+        </div>
+        <button onclick="toggleAnalysisModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-5 flex flex-col gap-4 text-xs sm:text-sm">
+        
+        <div class="bg-slate-800/60 rounded-2xl p-4 border border-slate-700">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-1.5">
+            <span class="material-symbols-outlined text-red-500">task_alt</span>
+            Resumen de Mejoras Incorporadas en Esta Versión
+          </h3>
+          <p class="text-slate-300 leading-relaxed text-xs">
+            Se transformaron los documentos estáticos del ZIP en una solución empresarial completa y funcional:
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-2.5 text-xs">
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <strong class="text-red-400 block mb-1">1. Autenticación & Acceso:</strong>
+              <p class="text-slate-300">Consulta exprés sin contraseña por Placa y N° de orden, autenticación rápida vía OTP de WhatsApp y portal técnico corporativo.</p>
+            </div>
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <strong class="text-red-400 block mb-1">2. Tracker en Vivo & Firma Digital:</strong>
+              <p class="text-slate-300">Reloj regresivo de entrega, tracker interactivo de 5 etapas, módulo de autorización de imprevistos con firma táctil en pantalla y galería de evidencia.</p>
+            </div>
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <strong class="text-red-400 block mb-1">3. Mensajería & Audio:</strong>
+              <p class="text-slate-300">Reproductor interactivo de notas de voz del mecánico, hilos de conversación en tiempo real con respuestas automáticas y doble check azul.</p>
+            </div>
+            <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+              <strong class="text-red-400 block mb-1">4. Facturación & Bahías de Taller:</strong>
+              <p class="text-slate-300">Comprobante fiscal formal timbrado con desglose de impuestos e impresión, pasarela multimétodo (tarjeta, SPEI, Apple Pay) y control de bahías con cronómetro de mano de obra.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center shrink-0">
+        <span class="text-xs text-slate-400 font-mono-tech">Precision Workshop • Todos los cambios activos</span>
+        <button onclick="toggleAnalysisModal()" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-mono-tech font-bold transition-colors">
+          Cerrar Auditoría
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- MODAL 6: COTIZACIÓN / PRESUPUESTO DESGLOSADO             -->
+  <!-- ======================================================== -->
+  <div id="estimate-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 border border-gray-200 flex flex-col gap-3.5 animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="flex justify-between items-center border-b border-gray-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-[#0a1422] text-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-base">receipt_long</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-gray-900">Cotización Técnica Desglosada</h3>
+            <span class="text-[10px] font-mono-tech text-gray-500">ORDEN #RO-8492</span>
+          </div>
+        </div>
+        <button onclick="closeEstimateModal()" class="text-gray-400 hover:text-gray-700">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2 text-xs">
+        <div class="flex justify-between py-1 border-b border-gray-100">
+          <div>
+            <strong class="text-gray-800 block leading-tight">Pastillas Cerámicas OEM Audi</strong>
+            <span class="text-[10px] text-gray-400 font-mono-tech">Ref: 8K0-698-151-H</span>
+          </div>
+          <span class="font-mono-tech font-bold text-gray-900">$210.00</span>
+        </div>
+
+        <div class="flex justify-between py-1 border-b border-gray-100">
+          <div>
+            <strong class="text-gray-800 block leading-tight">Sensor Electrónico de Desgaste</strong>
+            <span class="text-[10px] text-gray-400 font-mono-tech">Ref: 8K0-907-637</span>
+          </div>
+          <span class="font-mono-tech font-bold text-gray-900">$45.00</span>
+        </div>
+
+        <div class="flex justify-between py-1 border-b border-gray-100">
+          <div>
+            <strong class="text-gray-800 block leading-tight">Mano de Obra & Rectificado (2.0 hrs)</strong>
+            <span class="text-[10px] text-gray-400 font-mono-tech">Técnico Nivel 3</span>
+          </div>
+          <span class="font-mono-tech font-bold text-gray-900">$140.00</span>
+        </div>
+
+        <div class="flex justify-between py-1 border-b border-gray-100">
+          <div>
+            <strong class="text-gray-800 block leading-tight">Líquido de Frenos DOT 4 & Purga</strong>
+            <span class="text-[10px] text-gray-400 font-mono-tech">DOT4-FLUID</span>
+          </div>
+          <span class="font-mono-tech font-bold text-gray-900">$55.00</span>
+        </div>
+
+        <div id="estimate-addon-row" class="hidden flex justify-between py-1 border-b border-red-200 bg-red-50 p-1.5 rounded-lg text-red-900">
+          <div>
+            <strong class="block leading-tight text-red-700">Retén y Sello de Mordaza Derecha</strong>
+            <span class="text-[10px] font-mono-tech text-red-600">Aprobado por el cliente</span>
+          </div>
+          <span class="font-mono-tech font-bold text-red-700">+$65.00</span>
+        </div>
+
+        <div class="flex justify-between pt-2 text-sm font-extrabold text-gray-900 bg-gray-50 p-2.5 rounded-xl">
+          <span>Total Presupuestado:</span>
+          <span class="text-red-600 font-mono-tech" id="estimate-total-label">$450.00 USD</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="closeEstimateModal(); switchScreen('invoices')" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-mono-tech text-xs font-bold shadow transition-all active:scale-95">
+          Proceder al Pago
+        </button>
+        <button onclick="closeEstimateModal(); switchScreen('messages')" class="py-2.5 px-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-mono-tech text-xs font-medium">
+          Consultar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT: LÓGICA DE CONTROL, ESTADO Y PERSISTENCIA     -->
+  <!-- ======================================================== -->
+  <script>
+    // Estado Centralizado de la Aplicación
+    const defaultState = {
+      currentScreen: 'status',
+      role: 'client', // 'client' o 'tech'
+      viewMode: 'mobile',
+      currentStage: 3,
+      addonApproved: false,
+      addonPending: true,
+      laborTimerRunning: true,
+      laborSeconds: 6135, // 1h 42m 15s
+      countdownSeconds: 4468, // 1h 14m 28s
+      invoices: {
+        'INV-8924': {
+          id: 'INV-8924',
+          title: 'Servicio 50k Millas + Pastillas Cerámicas OEM',
+          amount: 450.00,
+          status: 'pending',
+          date: '24 Oct 2026'
+        },
+        'INV-8112': {
+          id: 'INV-8112',
+          title: 'Sustitución de Batería AGM Varta',
+          amount: 325.50,
+          status: 'paid',
+          date: '12 Jun 2026'
+        },
+        'INV-7450': {
+          id: 'INV-7450',
+          title: 'Instalación Neumáticos de Invierno',
+          amount: 120.00,
+          status: 'paid',
+          date: '05 Ene 2026'
+        }
+      }
+    };
+
+    let appState = JSON.parse(localStorage.getItem('pw_app_state')) || defaultState;
+
+    function saveState() {
+      localStorage.setItem('pw_app_state', JSON.stringify(appState));
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('pw_app_state');
+      appState = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      location.reload();
+    }
+
+    // Navegación entre Pantallas
+    function switchScreen(screenId) {
+      appState.currentScreen = screenId;
+      saveState();
+
+      const screens = ['login', 'status', 'checklist', 'messages', 'invoices', 'bays', 'profile'];
+      screens.forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) {
+          if (s === screenId) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      const mobileHeader = document.getElementById('mobile-app-header');
+      const mobileNav = document.getElementById('mobile-nav-bar');
+      const screenTitle = document.getElementById('screen-title');
+
+      if (screenId === 'login') {
+        mobileHeader.classList.add('hidden');
+        mobileNav.classList.add('hidden');
+      } else {
+        mobileHeader.classList.remove('hidden');
+        mobileNav.classList.remove('hidden');
+      }
+
+      const titles = {
+        status: 'Estado del Vehículo',
+        checklist: 'Inspección de 25 Puntos',
+        messages: 'Mensajería del Taller',
+        invoices: 'Mis Facturas',
+        bays: 'Control de Bahías',
+        profile: 'Ficha Técnica de la Unidad'
+      };
+      if (screenTitle && titles[screenId]) {
+        screenTitle.textContent = titles[screenId];
+      }
+
+      // Actualizar Tabs Móvil y Navbar Superior
+      screens.forEach(s => {
+        const tab = document.getElementById(`tab-${s}`);
+        if (tab) {
+          if (s === screenId) {
+            tab.classList.remove('text-gray-500');
+            tab.classList.add('text-red-600');
+          } else {
+            tab.classList.remove('text-red-600');
+            tab.classList.add('text-gray-500');
+          }
+        }
+
+        const navBtn = document.getElementById(`nav-btn-${s}`);
+        if (navBtn) {
+          if (s === screenId) {
+            navBtn.classList.add('bg-slate-800', 'text-white', 'font-medium');
+            navBtn.classList.remove('text-slate-300');
+          } else {
+            navBtn.classList.remove('bg-slate-800', 'text-white', 'font-medium');
+            navBtn.classList.add('text-slate-300');
+          }
+        }
+      });
+    }
+
+    // Gestión de Roles
+    function setRole(role) {
+      appState.role = role;
+      saveState();
+
+      const clientBtn = document.getElementById('role-client-btn');
+      const techBtn = document.getElementById('role-tech-btn');
+      const techControls = document.getElementById('tech-controls');
+      const avatarInitials = document.getElementById('user-avatar-initials');
+
+      if (role === 'client') {
+        clientBtn.classList.add('bg-slate-700', 'text-white', 'font-medium');
+        clientBtn.classList.remove('text-slate-400');
+        techBtn.classList.remove('bg-slate-700', 'text-white', 'font-medium');
+        techBtn.classList.add('text-slate-400');
+        if (techControls) techControls.classList.add('hidden');
+        if (avatarInitials) avatarInitials.textContent = 'CM';
+        showToast('Modo Cliente Activo (Carlos Mendoza - Audi A4)', 'person');
+      } else {
+        techBtn.classList.add('bg-slate-700', 'text-white', 'font-medium');
+        techBtn.classList.remove('text-slate-400');
+        clientBtn.classList.remove('bg-slate-700', 'text-white', 'font-medium');
+        clientBtn.classList.add('text-slate-400');
+        if (techControls) techControls.classList.remove('hidden');
+        if (avatarInitials) avatarInitials.textContent = 'MT';
+        showToast('Modo Taller Pro Activo (Michael T. - Técnico)', 'build');
+      }
+    }
+
+    // Conmutador Móvil vs Desktop
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      saveState();
+
+      const container = document.getElementById('app-viewport-container');
+      const notch = document.getElementById('phone-notch');
+      const mobileBtn = document.getElementById('view-mobile-btn');
+      const desktopBtn = document.getElementById('view-desktop-btn');
+
+      if (mode === 'mobile') {
+        container.className = 'phone-mockup flex flex-col transition-all duration-300';
+        notch.classList.remove('hidden');
+        mobileBtn.classList.add('bg-red-600', 'text-white');
+        mobileBtn.classList.remove('text-slate-400');
+        desktopBtn.classList.remove('bg-red-600', 'text-white');
+        desktopBtn.classList.add('text-slate-400');
+      } else {
+        container.className = 'w-full max-w-4xl h-[870px] rounded-3xl border border-slate-700 shadow-2xl flex flex-col overflow-hidden bg-[#f8f9fa] transition-all duration-300';
+        notch.classList.add('hidden');
+        desktopBtn.classList.add('bg-red-600', 'text-white');
+        desktopBtn.classList.remove('text-slate-400');
+        mobileBtn.classList.remove('bg-red-600', 'text-white');
+        mobileBtn.classList.add('text-slate-400');
+      }
+    }
+
+    // Tabs de Autenticación
+    function switchAuthTab(tab) {
+      const tabs = ['plate', 'otp', 'portal'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`auth-tab-${t}`);
+        const form = document.getElementById(`auth-form-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 py-1.5 rounded-lg bg-white text-gray-900 font-bold shadow-sm transition-all text-center';
+          form.classList.remove('hidden');
+        } else {
+          btn.className = 'flex-1 py-1.5 rounded-lg text-gray-500 hover:text-gray-900 transition-all text-center';
+          form.classList.add('hidden');
+        }
+      });
+    }
+
+    function handlePlateLogin(e) {
+      e.preventDefault();
+      showToast('Vehículo localizado con éxito. Cargando estado...', 'directions_car');
+      setTimeout(() => {
+        setRole('client');
+        switchScreen('status');
+      }, 500);
+    }
+
+    function handleOtpLogin(e) {
+      e.preventDefault();
+      showToast('Código OTP verificado correctamente.', 'verified');
+      setTimeout(() => {
+        setRole('client');
+        switchScreen('status');
+      }, 500);
+    }
+
+    function handlePortalLogin(e) {
+      e.preventDefault();
+      showToast('Acceso autorizado como personal de taller.', 'key');
+      setTimeout(() => {
+        setRole('tech');
+        switchScreen('status');
+      }, 500);
+    }
+
+    function quickFillDemo(type) {
+      if (type === 'client') {
+        switchAuthTab('plate');
+        showToast('Datos de cliente demo cargados.', 'person');
+      } else {
+        switchAuthTab('portal');
+        showToast('Credenciales de mecánico demo cargadas.', 'build');
+      }
+    }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility_off';
+      }
+    }
+
+    // Tracker de 5 Etapas del Vehículo
+    const stageDetails = {
+      1: { name: 'Recepción', pct: '20%', desc: 'Vehículo recibido en bahía. Inventario inicial de pertenencias y firma de ingreso completada.' },
+      2: { name: 'Diagnóstico', pct: '40%', desc: 'Escaneo electrónico OBD2 completado. Verificación de 25 puntos y grosor de pastillas (2.0mm).' },
+      3: { name: 'Reparación', pct: '60%', desc: 'Pastillas OEM instaladas en bahía 1. Discos delanteros rectificados y lubricación de pernos.' },
+      4: { name: 'Pruebas', pct: '80%', desc: 'Prueba en dinamómetro y purga de frenos DOT 4. Test de frenado a 60 km/h en curso.' },
+      5: { name: 'Listo', pct: '100%', desc: '¡Vehículo listo para entrega! Lavado de cortesía realizado y control de calidad aprobado.' }
+    };
+
+    function setServiceStage(stageNum) {
+      appState.currentStage = stageNum;
+      saveState();
+
+      const stageInfo = stageDetails[stageNum];
+      
+      const pctLabel = document.getElementById('progress-percentage-label');
+      if (pctLabel) pctLabel.textContent = `${stageInfo.name} (${stageInfo.pct})`;
+
+      const barFill = document.getElementById('progress-bar-fill');
+      const widths = { 1: '0%', 2: '25%', 3: '50%', 4: '75%', 5: '100%' };
+      if (barFill) barFill.style.width = widths[stageNum];
+
+      const statusBadge = document.getElementById('vehicle-status-badge');
+      if (statusBadge) {
+        statusBadge.textContent = stageNum === 5 ? 'Listo para Entrega' : 'En Servicio';
+      }
+
+      for (let i = 1; i <= 5; i++) {
+        const stepIcon = document.getElementById(`step-icon-${i}`);
+        if (!stepIcon) continue;
+
+        if (i < stageNum) {
+          stepIcon.className = 'w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow text-xs ring-4 ring-white transition-all';
+          stepIcon.innerHTML = '<span class="material-symbols-outlined text-[15px]">check</span>';
+        } else if (i === stageNum) {
+          stepIcon.className = 'w-9 h-9 -mt-0.5 rounded-full bg-white text-red-600 border-2 border-red-600 flex items-center justify-center shadow-lg text-xs animate-[pulse_2s_ease-in-out_infinite] ring-4 ring-red-50 transition-all';
+          const iconNames = { 1: 'assignment', 2: 'search', 3: 'build', 4: 'fact_check', 5: 'directions_car' };
+          stepIcon.innerHTML = `<span class="material-symbols-outlined text-[17px]">${iconNames[i]}</span>`;
+        } else {
+          stepIcon.className = 'w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs ring-4 ring-white transition-all';
+          const iconNames = { 1: 'assignment', 2: 'search', 3: 'build', 4: 'fact_check', 5: 'directions_car' };
+          stepIcon.innerHTML = `<span class="material-symbols-outlined text-[15px]">${iconNames[i]}</span>`;
+        }
+      }
+
+      const taskTitle = document.getElementById('current-task-title');
+      const taskDesc = document.getElementById('current-task-desc');
+      if (taskTitle) taskTitle.textContent = `Etapa ${stageNum}: ${stageInfo.name}`;
+      if (taskDesc) taskDesc.textContent = stageInfo.desc;
+
+      showToast(`Vehículo actualizado a: ${stageInfo.name} (${stageInfo.pct})`, 'sync');
+    }
+
+    function advanceStage() {
+      if (appState.currentStage < 5) {
+        setServiceStage(appState.currentStage + 1);
+      } else {
+        showToast('El vehículo ya está listo para entrega.', 'check_circle');
+      }
+    }
+
+    // Modal de Trabajo Adicional & Firma Digital en Canvas
+    let canvas, ctx, isDrawing = false;
+
+    function initSignatureCanvas() {
+      canvas = document.getElementById('signature-canvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0a1422';
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        isDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        e.preventDefault();
+      }
+
+      function draw(e) {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        e.preventDefault();
+      }
+
+      function stopDraw() {
+        isDrawing = false;
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', stopDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', draw, { passive: false });
+      window.addEventListener('touchend', stopDraw);
+    }
+
+    function clearSignature() {
+      if (canvas && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function openAddonModal() {
+      document.getElementById('addon-modal').classList.remove('hidden');
+      setTimeout(initSignatureCanvas, 100);
+    }
+
+    function closeAddonModal() {
+      document.getElementById('addon-modal').classList.add('hidden');
+    }
+
+    function approveAddonWork() {
+      appState.addonApproved = true;
+      appState.addonPending = false;
+      appState.invoices['INV-8924'].amount = 515.00; // 450 + 65
+      appState.invoices['INV-8924'].title = 'Servicio 50k + Pastillas Cerámicas + Sello Mordaza';
+      saveState();
+
+      closeAddonModal();
+      document.getElementById('addon-alert-card').classList.add('hidden');
+      document.getElementById('header-addon-alert').classList.add('hidden');
+
+      // Actualizar tarjeta de factura
+      const invTitle = document.getElementById('inv-title-8924');
+      const invAmt = document.getElementById('inv-amount-8924');
+      if (invTitle) invTitle.textContent = appState.invoices['INV-8924'].title;
+      if (invAmt) invAmt.textContent = '$515.00 USD';
+
+      // Actualizar cotización
+      document.getElementById('estimate-addon-row').classList.remove('hidden');
+      document.getElementById('estimate-total-label').textContent = '$515.00 USD';
+
+      showToast('¡Reparación de retén autorizada con firma digital! Monto actualizado a $515.00', 'verified');
+    }
+
+    function rejectAddonWork() {
+      appState.addonPending = false;
+      saveState();
+      closeAddonModal();
+      document.getElementById('addon-alert-card').classList.add('hidden');
+      document.getElementById('header-addon-alert').classList.add('hidden');
+      showToast('Trabajo adicional declinado por el cliente.', 'info');
+    }
+
+    function triggerNewAddonAlert() {
+      appState.addonPending = true;
+      saveState();
+      document.getElementById('addon-alert-card').classList.remove('hidden');
+      document.getElementById('header-addon-alert').classList.remove('hidden');
+      showToast('Se ha enviado una alerta de fuga urgente al cliente.', 'warning');
+    }
+
+    // Nota de Voz del Mecánico (Simulador de Audio)
+    let isVoicePlaying = false;
+    let voiceInterval;
+    let voiceSec = 0;
+
+    function toggleVoiceNotePlay(btn) {
+      const icon = document.getElementById('voice-play-icon');
+      const bar = document.getElementById('voice-progress-bar');
+      const timeLabel = document.getElementById('voice-time-label');
+
+      if (!isVoicePlaying) {
+        isVoicePlaying = true;
+        icon.textContent = 'pause';
+        voiceInterval = setInterval(() => {
+          voiceSec++;
+          const pct = (voiceSec / 38) * 100;
+          bar.style.width = `${pct}%`;
+          timeLabel.textContent = `0:${voiceSec < 10 ? '0' : ''}${voiceSec}`;
+
+          if (voiceSec >= 38) {
+            clearInterval(voiceInterval);
+            isVoicePlaying = false;
+            icon.textContent = 'play_arrow';
+            voiceSec = 0;
+            bar.style.width = '0%';
+            timeLabel.textContent = '0:00';
+          }
+        }, 1000);
+      } else {
+        isVoicePlaying = false;
+        clearInterval(voiceInterval);
+        icon.textContent = 'play_arrow';
+      }
+    }
+
+    // Cronómetro de Mano de Obra (Taller)
+    let laborTimerInterval;
+    function startLaborTimer() {
+      laborTimerInterval = setInterval(() => {
+        if (appState.laborTimerRunning) {
+          appState.laborSeconds++;
+          const hrs = Math.floor(appState.laborSeconds / 3600);
+          const mins = Math.floor((appState.laborSeconds % 3600) / 60);
+          const secs = appState.laborSeconds % 60;
+          const display = `${hrs < 10 ? '0' : ''}${hrs}:${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+          const el = document.getElementById('labor-timer');
+          if (el) el.textContent = display;
+        }
+      }, 1000);
+    }
+
+    function toggleLaborTimer(btn) {
+      appState.laborTimerRunning = !appState.laborTimerRunning;
+      saveState();
+      const txt = document.getElementById('timer-btn-text');
+      if (appState.laborTimerRunning) {
+        txt.textContent = 'Pausar';
+        btn.querySelector('.material-symbols-outlined').textContent = 'pause';
+        showToast('Cronómetro de mano de obra reanudado.', 'play_arrow');
+      } else {
+        txt.textContent = 'Reanudar';
+        btn.querySelector('.material-symbols-outlined').textContent = 'play_arrow';
+        showToast('Cronómetro pausado.', 'pause');
+      }
+    }
+
+    // Cuenta Regresiva de Entrega
+    function startCountdown() {
+      setInterval(() => {
+        if (appState.countdownSeconds > 0) {
+          appState.countdownSeconds--;
+          const hrs = Math.floor(appState.countdownSeconds / 3600);
+          const mins = Math.floor((appState.countdownSeconds % 3600) / 60);
+          const secs = appState.countdownSeconds % 60;
+          const display = `${hrs < 10 ? '0' : ''}${hrs}:${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+          const el = document.getElementById('countdown-timer');
+          if (el) el.textContent = display;
+        }
+      }, 1000);
+    }
+
+    // Galería de Fotos con Zoom
+    const galleryPhotos = [
+      { url: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80', title: 'Pastilla Delantera Desgastada (2.0 mm)', tag: 'Estado Crítico de Seguridad' },
+      { url: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80', title: 'Juego de Pastillas Cerámicas OEM Nuevas (12.0 mm)', tag: 'Repuesto Original Audi' },
+      { url: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80', title: 'Discos Rectificados en Torno de Precisión', tag: 'Tolerancia 0.02 mm' },
+      { url: 'https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=800&q=80', title: 'Inspección de Suspensión y Calibración ABS', tag: 'Control de Calidad Aprobado' }
+    ];
+
+    function openGalleryModal(index = 0) {
+      selectGalleryPhoto(index);
+      document.getElementById('gallery-modal').classList.remove('hidden');
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('gallery-modal').classList.add('hidden');
+    }
+
+    function selectGalleryPhoto(index) {
+      const photo = galleryPhotos[index];
+      document.getElementById('gallery-main-img').src = photo.url;
+      document.getElementById('gallery-image-title').textContent = photo.title;
+      document.getElementById('gallery-img-tag').textContent = photo.tag;
+    }
+
+    // Pasarela de Pagos Multimétodo
+    let currentPayingInv = 'INV-8924';
+
+    function openPaymentModal(invId) {
+      currentPayingInv = invId;
+      const inv = appState.invoices[invId];
+      document.getElementById('modal-invoice-id').textContent = invId;
+      document.getElementById('modal-pay-concept').textContent = inv.title;
+      document.getElementById('modal-pay-total').textContent = `$${inv.amount.toFixed(2)} USD`;
+      document.getElementById('btn-submit-payment-text').textContent = `PAGAR AHORA ($${inv.amount.toFixed(2)} USD)`;
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function selectPayMethod(method) {
+      const methods = ['card', 'spei', 'applepay'];
+      methods.forEach(m => {
+        const btn = document.getElementById(`pay-method-${m}`);
+        const view = document.getElementById(`pay-view-${m}`);
+        if (m === method) {
+          btn.className = 'py-2 rounded-xl border border-red-500 bg-red-50 text-red-700 font-bold flex flex-col items-center gap-0.5';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 flex flex-col items-center gap-0.5';
+          view.classList.add('hidden');
+        }
+      });
+    }
+
+    function copyClabe() {
+      navigator.clipboard.writeText('012180004567891234');
+      showToast('CLABE 012180004567891234 copiada al portapapeles.', 'content_copy');
+    }
+
+    function executePaymentTransaction() {
+      const btn = document.getElementById('btn-submit-payment');
+      btn.innerHTML = `<span class="material-symbols-outlined text-sm animate-spin">refresh</span> Procesando cobro bancario...`;
+      btn.disabled = true;
+
+      setTimeout(() => {
+        closePaymentModal();
+        btn.disabled = false;
+
+        appState.invoices[currentPayingInv].status = 'paid';
+        saveState();
+
+        // Actualizar visualmente la tarjeta de la factura
+        if (currentPayingInv === 'INV-8924') {
+          const accent = document.getElementById('inv-accent-8924');
+          const badge = document.getElementById('inv-badge-8924');
+          const payBtn = document.getElementById('pay-btn-8924');
+
+          if (accent) accent.className = 'absolute left-0 top-0 bottom-0 w-1.5 bg-green-500';
+          if (badge) {
+            badge.className = 'bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold';
+            badge.innerHTML = '✓ Pagado';
+          }
+          if (payBtn) {
+            payBtn.outerHTML = `
+              <button onclick="viewPrintableInvoice('INV-8924')" class="px-2.5 h-8 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-mono-tech font-bold">
+                ✓ Pagado
+              </button>
+            `;
+          }
+        }
+
+        showToast(`¡Pago de $${appState.invoices[currentPayingInv].amount.toFixed(2)} USD procesado con éxito! Comprobante emitido.`, 'verified');
+      }, 1300);
+    }
+
+    // Modal de Factura Fiscal Oficial / PDF
+    function viewPrintableInvoice(invId) {
+      const inv = appState.invoices[invId];
+      document.getElementById('pdf-invoice-number').textContent = `FACTURA: ${inv.id}`;
+      
+      const badge = document.getElementById('pdf-invoice-status-badge');
+      if (inv.status === 'paid') {
+        badge.className = 'inline-block mt-1 text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold bg-green-100 text-green-800';
+        badge.textContent = 'PAGADA SATISFACTORIAMENTE';
+      } else {
+        badge.className = 'inline-block mt-1 text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold bg-red-100 text-red-800';
+        badge.textContent = 'PENDIENTE DE PAGO';
+      }
+
+      const total = inv.amount;
+      const subtotal = total / 1.16;
+      const tax = total - subtotal;
+
+      document.getElementById('pdf-subtotal').textContent = `$${subtotal.toFixed(2)} USD`;
+      document.getElementById('pdf-tax').textContent = `$${tax.toFixed(2)} USD`;
+      document.getElementById('pdf-total').textContent = `$${total.toFixed(2)} USD`;
+
+      document.getElementById('printable-invoice-modal').classList.remove('hidden');
+    }
+
+    function closePrintableInvoice() {
+      document.getElementById('printable-invoice-modal').classList.add('hidden');
+    }
+
+    // Filtro de Facturas
+    function filterInvoices(filter) {
+      const buttons = ['all', 'pending', 'paid'];
+      buttons.forEach(b => {
+        const btn = document.getElementById(`filter-${b}-btn`);
+        if (b === filter) {
+          btn.className = 'px-2 py-0.5 rounded bg-white text-gray-900 font-bold shadow-sm';
+        } else {
+          btn.className = 'px-2 py-0.5 rounded text-gray-600 hover:text-gray-900';
+        }
+      });
+
+      const pendingCards = document.querySelectorAll('.invoice-pending');
+      const paidCards = document.querySelectorAll('.invoice-paid');
+
+      if (filter === 'all') {
+        pendingCards.forEach(c => c.classList.remove('hidden'));
+        paidCards.forEach(c => c.classList.remove('hidden'));
+      } else if (filter === 'pending') {
+        pendingCards.forEach(c => c.classList.remove('hidden'));
+        paidCards.forEach(c => c.classList.add('hidden'));
+      } else if (filter === 'paid') {
+        pendingCards.forEach(c => c.classList.add('hidden'));
+        paidCards.forEach(c => c.classList.remove('hidden'));
+      }
+    }
+
+    // Mensajería y Chat
+    function openChatWith(name) {
+      document.getElementById('messages-list-view').classList.add('hidden');
+      document.getElementById('messages-chat-view').classList.remove('hidden');
+      document.getElementById('chat-active-name').textContent = name;
+      
+      const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2);
+      document.getElementById('chat-active-avatar').textContent = initials;
+      
+      switchScreen('messages');
+    }
+
+    function closeActiveChat() {
+      document.getElementById('messages-chat-view').classList.add('hidden');
+      document.getElementById('messages-list-view').classList.remove('hidden');
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMessage(text, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        const replies = [
+          'Entendido Carlos, Michael T. ya lo tiene presente en la bahía 1.',
+          'Confirmado. Subiremos una nueva fotografía del control de calidad en minutos.',
+          'Gracias por tu mensaje. El Audi A4 estará listo en el tiempo estimado.'
+        ];
+        const randomReply = replies[Math.floor(Math.random() * replies.length)];
+        appendChatMessage(randomReply, 'advisor');
+      }, 1200);
+    }
+
+    function sendQuickReply(text) {
+      appendChatMessage(text, 'user');
+      setTimeout(() => {
+        appendChatMessage('Recibido de inmediato. Procedemos conforme a tu instrucción.', 'advisor');
+      }, 900);
+    }
+
+    function appendChatMessage(text, sender) {
+      const container = document.getElementById('chat-bubbles-container');
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const div = document.createElement('div');
+
+      if (sender === 'user') {
+        div.className = 'flex items-end gap-2 max-w-[85%] self-end animate-in fade-in slide-in-from-bottom-2 duration-200';
+        div.innerHTML = `
+          <div class="bg-[#0a1422] text-white p-2.5 rounded-2xl rounded-br-none shadow-sm">
+            <p>${text}</p>
+            <div class="flex items-center justify-end gap-1 mt-1 text-[9px] font-mono-tech text-gray-400">
+              <span>${time}</span>
+              <span class="material-symbols-outlined text-xs text-blue-400">done_all</span>
+            </div>
+          </div>
+        `;
+      } else {
+        div.className = 'flex items-end gap-2 max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-200';
+        div.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-[#0a1422] text-white flex items-center justify-center text-[10px] font-bold shrink-0">MT</div>
+          <div class="bg-white border border-gray-200 p-2.5 rounded-2xl rounded-bl-none shadow-sm text-gray-800">
+            <p>${text}</p>
+            <span class="text-[9px] font-mono-tech text-gray-400 block text-right mt-1">${time}</span>
+          </div>
+        `;
+      }
+
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // Cotización
+    function openEstimateModal() {
+      document.getElementById('estimate-modal').classList.remove('hidden');
+    }
+    function closeEstimateModal() {
+      document.getElementById('estimate-modal').classList.add('hidden');
+    }
+
+    // Modal de Análisis
+    function toggleAnalysisModal() {
+      document.getElementById('analysis-modal').classList.toggle('hidden');
+    }
+
+    // Compartir por WhatsApp
+    function shareTrackingLink() {
+      const text = encodeURIComponent('Consulta el estado en vivo de la orden de tu Audi A4 (ABC-1234) en Precision Workshop: http://localhost:8080');
+      window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+      showToast('Enlace de seguimiento copiado para WhatsApp.', 'share');
+    }
+
+    // Toast Global
+    let toastTimeout;
+    function showToast(msg, icon = 'info') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.textContent = msg;
+      toastIcon.textContent = icon;
+
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3500);
+    }
+
+    // Inicialización de la Aplicación
+    window.addEventListener('DOMContentLoaded', () => {
+      // Cargar estado inicial
+      switchScreen(appState.currentScreen || 'status');
+      setRole(appState.role || 'client');
+      setViewMode(appState.viewMode || 'mobile');
+      setServiceStage(appState.currentStage || 3);
+
+      // Iniciar timers
+      startLaborTimer();
+      startCountdown();
+
+      // Verificar si hay alerta de trabajo adicional pendiente
+      if (appState.addonPending && !appState.addonApproved) {
+        document.getElementById('addon-alert-card').classList.remove('hidden');
+        document.getElementById('header-addon-alert').classList.remove('hidden');
+      } else {
+        document.getElementById('addon-alert-card').classList.add('hidden');
+        document.getElementById('header-addon-alert').classList.add('hidden');
+      }
+
+      // Si ya fue aprobada la mordaza, actualizar montos
+      if (appState.addonApproved) {
+        const invTitle = document.getElementById('inv-title-8924');
+        const invAmt = document.getElementById('inv-amount-8924');
+        if (invTitle) invTitle.textContent = appState.invoices['INV-8924'].title;
+        if (invAmt) invAmt.textContent = `$${appState.invoices['INV-8924'].amount.toFixed(2)} USD`;
+        document.getElementById('estimate-addon-row').classList.remove('hidden');
+        document.getElementById('estimate-total-label').textContent = `$${appState.invoices['INV-8924'].amount.toFixed(2)} USD`;
+      }
+
+      // Si ya está pagada la factura INV-8924
+      if (appState.invoices['INV-8924'].status === 'paid') {
+        const accent = document.getElementById('inv-accent-8924');
+        const badge = document.getElementById('inv-badge-8924');
+        const payBtn = document.getElementById('pay-btn-8924');
+
+        if (accent) accent.className = 'absolute left-0 top-0 bottom-0 w-1.5 bg-green-500';
+        if (badge) {
+          badge.className = 'bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold';
+          badge.innerHTML = '✓ Pagado';
+        }
+        if (payBtn) {
+          payBtn.outerHTML = `
+            <button onclick="viewPrintableInvoice('INV-8924')" class="px-2.5 h-8 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-mono-tech font-bold">
+              ✓ Pagado
+            </button>
+          `;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
